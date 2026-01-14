@@ -1,5 +1,25 @@
 #!/usr/bin/env sh
-echo '🏗️👷 Running checks on your code before committing 🔍🧐'
+
+# Get the current branch name
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+# List of protected branches
+PROTECTED_BRANCHES="^(main|staging|dev)$"
+
+# Check if current branch is protected
+if echo "$BRANCH" | grep -qE "$PROTECTED_BRANCHES"; then
+    echo "🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫"
+    echo "❌ HOLD UP! You're trying to commit directly to '$BRANCH'"
+    echo "❌ Direct commits to protected branches are NOT allowed!"
+    echo ""
+    echo "✅ Please create a feature branch instead:"
+    echo "   git checkout -b feat/your-feature-name"
+    echo ""
+    echo "✅ Or switch to an existing feature branch:"
+    echo "   git checkout your-branch-name"
+    echo "🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫🚫"
+    exit 1
+fi
 
 echo '🎨✨ Styling your work...'
 pnpm run check-format ||
