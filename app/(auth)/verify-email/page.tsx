@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react"; // Added Suspense
 import { useSearchParams, useRouter } from "next/navigation";
 import { authApi } from "@/app/lib/api/auth";
 import Button from "@/components/ui/button";
 
 type Status = "idle" | "loading" | "success" | "failed";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -30,7 +30,6 @@ export default function VerifyEmailPage() {
         setMessage(res.message || "Email verified successfully!");
         setTimeout(() => router.push("/login"), 2000);
       } catch {
-        // On failure, only show a friendly message
         setStatus("failed");
         setMessage(
           "Failed to verify your email. Please request a new verification link."
@@ -58,5 +57,19 @@ export default function VerifyEmailPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <p className="text-gray-500">Loading...</p>
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
   );
 }
