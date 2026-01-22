@@ -11,7 +11,6 @@ export interface AuthUser {
   role: string;
   is_active: boolean;
   email_verified: boolean;
-
   organization: {
     id: string;
     name: string;
@@ -24,58 +23,47 @@ export interface AuthUser {
   };
 }
 
-/* -------------------- Store Shape -------------------- */
 interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   user: AuthUser | null;
-  isAuthenticated: boolean;
-
   setAuth: (payload: {
     accessToken: string;
     refreshToken: string;
     user: AuthUser;
   }) => void;
-
   updateAccessToken: (accessToken: string) => void;
-
   clearAuth: () => void;
 }
 
-/* -------------------- Store -------------------- */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       accessToken: null,
       refreshToken: null,
       user: null,
-      isAuthenticated: false,
 
       setAuth: ({ accessToken, refreshToken, user }) =>
         set({
           accessToken,
           refreshToken,
           user,
-          isAuthenticated: true,
         }),
 
-      updateAccessToken: (accessToken) =>
-        set((state) => ({
-          accessToken,
-          isAuthenticated: Boolean(accessToken && state.user),
-        })),
+      updateAccessToken: (accessToken) => set({ accessToken }),
 
       clearAuth: () =>
         set({
           accessToken: null,
           refreshToken: null,
           user: null,
-          isAuthenticated: false,
         }),
     }),
     {
       name: "auth-storage",
+      // Include accessToken here so it persists after refresh
       partialize: (state) => ({
+        accessToken: state.accessToken,
         refreshToken: state.refreshToken,
         user: state.user,
       }),

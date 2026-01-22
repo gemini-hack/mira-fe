@@ -39,7 +39,7 @@ export function useLogin(): UseMutationResult<
         refreshToken: data.data.refresh_token,
         user: data.data.user,
       });
-      router.push("/dashboard");
+      router.push("/admin");
     },
   });
 }

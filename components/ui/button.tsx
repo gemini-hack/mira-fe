@@ -1,9 +1,9 @@
-// components/ui/button.tsx
 "use client";
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost";
+  // Added "outline" to the type definition
+  variant?: "primary" | "secondary" | "ghost" | "outline";
   isLoading?: boolean;
 }
 
@@ -28,11 +28,15 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-300",
       ghost:
         "bg-transparent text-blue-600 hover:bg-blue-50 focus:ring-blue-500",
+      // Added outline style (transparent background with a border)
+      outline:
+        "bg-transparent border border-gray-200 text-gray-700 hover:bg-gray-50 focus:ring-gray-200",
     };
 
     return (
       <button
         ref={ref}
+        // Use the variant key to apply the styles
         className={`${baseStyles} ${variants[variant]} ${className}`}
         disabled={disabled || isLoading}
         {...props}
