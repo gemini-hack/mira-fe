@@ -34,12 +34,24 @@ export function useLogin(): UseMutationResult<
   return useMutation<LoginResponse, ApiError, LoginRequest>({
     mutationFn: authApi.login,
     onSuccess: (data) => {
+      const { access_token, refresh_token, user } = data.data;
+
+      // Persist tokens and user
       useAuthStore.getState().setAuth({
-        accessToken: data.data.access_token,
-        refreshToken: data.data.refresh_token,
-        user: data.data.user,
+        accessToken: access_token,
+        refreshToken: refresh_token,
+        user,
       });
-      router.push("/admin");
+
+      // Route based on user role
+      if (
+        user.role.toLowerCase() === "org_owner" ||
+        user.role.toLowerCase() === "org_admin"
+      ) {
+        router.push("/admin");
+      } else {
+        router.push("/workers");
+      }
     },
   });
 }

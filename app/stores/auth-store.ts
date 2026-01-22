@@ -61,7 +61,6 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
-      // Include accessToken here so it persists after refresh
       partialize: (state) => ({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
