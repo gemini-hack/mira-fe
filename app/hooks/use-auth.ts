@@ -49,9 +49,11 @@ export function useLogin(): UseMutationResult<
  */
 export function useLogout() {
   const router = useRouter();
+  const refreshToken = useAuthStore.getState().refreshToken;
 
   return useMutation({
-    mutationFn: authApi.logout,
+    mutationFn: () =>
+      authApi.logout({ refresh_token: refreshToken!, logout_all: false }),
     onSuccess: () => {
       useAuthStore.getState().clearAuth();
       router.push("/login");

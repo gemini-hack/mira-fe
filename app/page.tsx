@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   ArrowRight,
   Clock,
@@ -22,15 +22,18 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const fadeInOnScroll = (id: string) => {
-    const element = document.getElementById(id);
-    if (element && !isVisible[id]) {
-      const rect = element.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.85) {
-        setIsVisible((prev) => ({ ...prev, [id]: true }));
+  const fadeInOnScroll = useCallback(
+    (id: string) => {
+      const element = document.getElementById(id);
+      if (element && !isVisible[id]) {
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.85) {
+          setIsVisible((prev) => ({ ...prev, [id]: true }));
+        }
       }
-    }
-  };
+    },
+    [isVisible]
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -41,7 +44,7 @@ export default function LandingPage() {
     window.addEventListener("scroll", handleScroll);
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isVisible]);
+  }, [fadeInOnScroll]);
 
   return (
     <div className="min-h-screen bg-white">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import AuthInput from "@/components/auth/auth-input";
@@ -8,11 +8,10 @@ import Button from "@/components/ui/button";
 import { authApi, ResetPasswordRequest } from "@/app/lib/api/auth";
 import { ApiError } from "@/app/lib/api-client";
 
-export default function ResetPasswordForm() {
+function ResetPasswordFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Extract token directly from searchParams (no useState needed)
   const token = searchParams.get("token");
 
   const [formData, setFormData] = useState({
@@ -154,5 +153,19 @@ export default function ResetPasswordForm() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function ResetPasswordForm() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <p className="text-text-secondary">Loading reset form...</p>
+        </div>
+      }
+    >
+      <ResetPasswordFormContent />
+    </Suspense>
   );
 }
