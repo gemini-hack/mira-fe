@@ -1,121 +1,91 @@
 "use client";
 
-import { useState, FormEvent } from "react";
-import Link from "next/link";
-
+import { useState, FormEvent, ChangeEvent } from "react";
 import AuthInput from "./auth-input";
 import Button from "../ui/button";
+import { useLogin } from "@/app/hooks/use-auth";
+import Link from "next/link";
 
 export default function SignInForm() {
-  const [isLoading, setIsLoading] = useState(false);
+  const loginMutation = useLogin();
 
   const [formData, setFormData] = useState({
-    workEmail: "",
+    email: "",
     password: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  /* -------------------- Validation -------------------- */
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.workEmail.trim()) {
-      newErrors.workEmail = "Work email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.workEmail)) {
-      newErrors.workEmail = "Please enter a valid email address";
-    }
-
-    if (!formData.password) {
-      newErrors.password = "Password is required";
-    }
+    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.password) newErrors.password = "Password is required";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  /* -------------------- Handlers -------------------- */
   const handleChange =
-    (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
-
-      if (errors[field]) {
-        setErrors((prev) => ({ ...prev, [field]: "" }));
-      }
+    (field: "email" | "password") => (e: ChangeEvent<HTMLInputElement>) => {
+      setFormData((prev) => ({
+        ...prev,
+        [field]: e.target.value,
+      }));
     };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    setIsLoading(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 2000);
+    loginMutation.mutate({
+      email: formData.email,
+      password: formData.password,
+    });
   };
 
-  /* -------------------- Render -------------------- */
   return (
-    <div className="w-full max-w-sm mx-auto animate-in fade-in duration-500">
-      <div className="mb-6 text-center">
-        <p className="text-sm text-text-secondary mb-2">Welcome!</p>
-        <h1 className="text-2xl font-bold text-text-primary">
-          Sign In to your account
-        </h1>
-      </div>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <AuthInput
+        label="Email"
+        value={formData.email}
+        onChange={handleChange("email")}
+        error={errors.email}
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Work Email */}
-        <AuthInput
-          label="Work Email"
-          type="email"
-          placeholder="Email"
-          value={formData.workEmail}
-          onChange={handleChange("workEmail")}
-          error={errors.workEmail}
-        />
+      <AuthInput
+        label="Password"
+        type="password"
+        value={formData.password}
+        onChange={handleChange("password")}
+        error={errors.password}
+      />
 
-        {/* Password */}
-        <AuthInput
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          value={formData.password}
-          onChange={handleChange("password")}
-          error={errors.password}
-        />
-
-        {/* Submit Button */}
-        <div className="pt-3">
-          <Button type="submit" isLoading={isLoading}>
-            Sign In
-          </Button>
-        </div>
-      </form>
-
-      {/* Footer Links - FIXED TO MATCH IMAGE */}
-      <div className="mt-6 flex items-center justify-between text-xs sm:text-sm">
-        <p className="text-text-secondary whitespace-nowrap">
-          Don&apos;t have account yet?{" "}
-          <Link
-            href="/signup"
-            className="font-medium hover:underline"
-            style={{ color: "#1422C3" }}
-          >
-            Sign-Up
-          </Link>
+      {loginMutation.isError && (
+        <p className="text-sm text-red-500">
+          {(loginMutation.error as Error).message}
         </p>
+      )}
 
+      <div className="flex justify-between items-center">
         <Link
           href="/forgot-password"
-          className="font-medium hover:underline whitespace-nowrap"
-          style={{ color: "#1422C3" }}
+          className="text-sm text-blue-600 hover:underline"
         >
           Forgot Password?
         </Link>
       </div>
-    </div>
+
+      <Button type="submit" isLoading={loginMutation.isPending}>
+        Sign In
+      </Button>
+
+      <p className="text-sm text-center mt-4">
+        Don’t have an account yet?{" "}
+        <Link href="/signup" className="text-blue-600 hover:underline">
+          Sign Up
+        </Link>
+      </p>
+    </form>
   );
 }

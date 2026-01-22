@@ -1,11 +1,11 @@
-// app/layout.tsx
 import type { Metadata } from "next";
 import { Lato } from "next/font/google";
 import "./globals.css";
+import Providers from "./Providers";
 
 const lato = Lato({
   subsets: ["latin"],
-  weight: ["300", "400", "700", "900"], // Lato available weights
+  weight: ["300", "400", "700", "900"],
   variable: "--font-lato",
   display: "swap",
 });
@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${lato.variable} font-sans antialiased`}>
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
