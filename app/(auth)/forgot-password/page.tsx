@@ -1,14 +1,32 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
+import { authApi, ForgotPasswordRequest } from "@/app/lib/api/auth";
+import { ApiError } from "@/app/lib/api-client";
 
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const forgotPasswordMutation = useMutation<
+    { status: "success"; status_code: number; message: string },
+    ApiError,
+    ForgotPasswordRequest
+  >({
+    mutationFn: authApi.forgotPassword,
+    onSuccess: () => {
+      setIsSubmitted(true);
+    },
+    onError: (error) => {
+      setError(
+        error.message || "Failed to send reset email. Please try again."
+      );
+    },
+  });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -22,17 +40,11 @@ export default function ForgotPasswordForm() {
       return;
     }
 
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      setIsSubmitted(true);
-    }, 2000);
+    forgotPasswordMutation.mutate({ email });
   };
 
   if (isSubmitted) {
     return (
-      /* Added pt-20 to push success state down as well */
       <div className="flex flex-col items-center justify-start min-h-screen pt-32 w-full animate-in fade-in duration-500 text-center px-4">
         <h2 className="text-2xl font-bold text-text-primary mb-4">
           Check your email
@@ -42,7 +54,13 @@ export default function ForgotPasswordForm() {
           <strong className="text-text-primary">{email}</strong>.
         </p>
         <div className="w-full max-w-sm">
-          <Button onClick={() => setIsSubmitted(false)} variant="secondary">
+          <Button
+            onClick={() => {
+              setIsSubmitted(false);
+              setEmail("");
+            }}
+            variant="secondary"
+          >
             Try a different email
           </Button>
         </div>
@@ -51,7 +69,6 @@ export default function ForgotPasswordForm() {
   }
 
   return (
-    /* Changed justify-center to justify-start and added pt-32 */
     <div className="flex flex-col items-center justify-start min-h-screen pt-32 w-full animate-in fade-in duration-500 px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
@@ -74,8 +91,14 @@ export default function ForgotPasswordForm() {
             error={error}
           />
 
+          {forgotPasswordMutation.isError && !error && (
+            <p className="text-sm text-red-500">
+              {forgotPasswordMutation.error.message}
+            </p>
+          )}
+
           <div className="pt-2">
-            <Button type="submit" isLoading={isLoading}>
+            <Button type="submit" isLoading={forgotPasswordMutation.isPending}>
               Reset Password
             </Button>
           </div>
