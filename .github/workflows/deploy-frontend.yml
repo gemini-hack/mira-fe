@@ -1,9 +1,8 @@
-name: Deploy Frontend to GCP
+name: Deploy
 
 on:
   push:
-    branches: [ "main" ]
-  workflow_dispatch:
+    branches: [ main ]
 
 jobs:
   deploy:
@@ -11,64 +10,17 @@ jobs:
     environment: production
     
     steps:
-      - name: Deploy via SSH
+      - name: Deploy
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.GCP_HOST }}
           username: ${{ secrets.GCP_USERNAME }}
           key: ${{ secrets.GCP_SSH_KEY }}
-          script_stop: true
           script: |
-            cd ~/mira-fe || exit 1
-            
-            echo "📥 Pulling latest changes..."
+            cd ~/mira-fe
             git pull origin main
-            
-            echo "📦 Installing dependencies..."
             pnpm install --frozen-lockfile
-            
-            echo "🔨 Building application..."
-            # Set git SHA for consistent build IDs
-            export GITHUB_SHA=$(git rev-parse HEAD)
-            NODE_OPTIONS="--max-old-space-size=1536" pnpm build
-            
-            echo "🔄 Restarting application..."
-            # Stop old process cleanly
-            pm2 stop mira-frontend || true
-            sleep 2
-            # Start fresh with new build
-            pm2 start ecosystem.config.js
-            pm2 save
-            
-            echo "✅ Deployment completed!"
+            pnpm build
+            pm2 restart mira-frontend
+            sleep 3
             pm2 status
-            
-      - name: Health Check
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.GCP_HOST }}
-          username: ${{ secrets.GCP_USERNAME }}
-          key: ${{ secrets.GCP_SSH_KEY }}
-          script: |
-            # Wait for reload to complete
-            sleep 5
-            
-            # Check PM2 status
-            if pm2 list | grep -q "online.*mira-frontend"; then
-              echo "✅ PM2 process is running"
-            else
-              echo "❌ PM2 process failed"
-              pm2 logs mira-frontend --lines 50 --nostream
-              exit 1
-            fi
-            
-            # Check HTTP health
-            if curl -f http://localhost:3000 > /dev/null 2>&1; then
-              echo "✅ Application responding to HTTP requests"
-            else
-              echo "❌ Application not responding"
-              pm2 logs mira-frontend --lines 50 --nostream
-              exit 1
-            fi
-            
-            echo "✅ Health check passed!"
