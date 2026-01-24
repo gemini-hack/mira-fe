@@ -30,6 +30,7 @@ jobs:
             echo "📦 Installing dependencies..."
             pnpm install --frozen-lockfile
             
+            
             # Build Next.js app
             echo "🔨 Building Next.js application..."
             NODE_OPTIONS="--max-old-space-size=1536" pnpm build
