@@ -20,7 +20,7 @@ jobs:
             cd ~/mira-fe
             git pull origin main
             pnpm install --frozen-lockfile
-            pnpm build
+            NEXT_PUBLIC_API_URL="https://miraproject.online/api/v1" pnpm build
             pm2 restart mira-frontend
             sleep 3
             pm2 status
