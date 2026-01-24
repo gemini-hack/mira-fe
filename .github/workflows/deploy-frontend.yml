@@ -19,14 +19,8 @@ jobs:
           key: ${{ secrets.GCP_SSH_KEY }}
           script_stop: true
           script: |
-            # DEBUG: Check who we are and what exists
-            echo "🔎 Current User: $(whoami)"
-            echo "🔎 Current Path: $(pwd)"
-            echo "🔎 Home Dir: $HOME"
-            ls -la /home
-            
             # Navigate to project directory
-            cd ~/mira-fe || { echo "❌ Failed to cd into ~/mira-fe"; exit 1; }
+            cd ~/mira-fe || exit 1
             
             # Pull latest changes
             echo "📥 Pulling latest changes..."
@@ -42,7 +36,7 @@ jobs:
             
             # Restart with PM2
             echo "🔄 Restarting application..."
-            pm2 restart mira-frontend
+            pm2 restart mira-frontend --update-env
             
             # Show status
             pm2 status
