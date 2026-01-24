@@ -1,0 +1,62 @@
+name: Deploy Frontend to GCP
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USERNAME }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script_stop: true
+          script: |
+            # Navigate to project directory
+            cd ~/mira-fe || exit 1
+            
+            # Pull latest changes
+            echo "📥 Pulling latest changes..."
+            git pull origin main
+            
+            # Install dependencies
+            echo "📦 Installing dependencies..."
+            pnpm install --frozen-lockfile
+            
+            # Build Next.js app
+            echo "🔨 Building Next.js application..."
+            NODE_OPTIONS="--max-old-space-size=1536" pnpm build
+            
+            # Restart with PM2
+            echo "🔄 Restarting application..."
+            pm2 restart mira-frontend
+            
+            # Show status
+            pm2 status
+            
+            echo "✅ Deployment completed successfully!"
+            
+      - name: Health Check
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USERNAME }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            # Wait for app to start
+            sleep 5
+            
+            # Check if PM2 process is running
+            if pm2 list | grep -q "online.*mira-frontend"; then
+              echo "✅ Application is running"
+            else
+              echo "❌ Application failed to start"
+              pm2 logs mira-frontend --lines 50 --nostream
+              exit 1
+            fi
