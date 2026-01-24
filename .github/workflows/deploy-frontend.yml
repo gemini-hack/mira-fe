@@ -10,21 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - name: Debug Secrets
-        run: |
-          echo "Host variable length: ${#HOST_VAR}"
-          if [ -z "$HOST_VAR" ]; then
-            echo "ERROR: GCP_HOST secret is EMPTY"
-          else
-            echo "SUCCESS: GCP_HOST secret is found (length: ${#HOST_VAR})"
-          fi
-        env:
-          HOST_VAR: ${{ secrets.GCP_HOST }}
-
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.GCP_HOST }}
+          host: "34.170.240.144"
           username: ${{ secrets.GCP_USERNAME }}
           key: ${{ secrets.GCP_SSH_KEY }}
           script_stop: true
