@@ -1,0 +1,83 @@
+import { apiClient } from "../api-client";
+
+/**
+ * TypeScript Interfaces based on API documentation
+ */
+export interface Worker {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  status: "active" | "inactive" | "pending";
+  role: string;
+  created_at: string;
+}
+
+export interface WorkerInvitation {
+  id: string;
+  email: string;
+  role: string;
+  status: "pending" | "expired" | "revoked";
+  created_at: string;
+}
+
+export interface InviteWorkerDTO {
+  email: string;
+  role?: string;
+  team_id?: string;
+  first_name?: string;
+  last_name?: string;
+}
+
+export const workersApi = {
+  /**
+   * POST /api/v1/workers/invite
+   * Invites a new worker to the organization
+   */
+  inviteWorker: async (data: InviteWorkerDTO) => {
+    return await apiClient.post("/workers/invite", data);
+  },
+
+  /**
+   * GET /api/v1/workers
+   * Lists all workers in the organization
+   */
+  listWorkers: async () => {
+    return await apiClient.get<Worker[]>("/workers");
+  },
+
+  /**
+   * GET /api/v1/workers/invitations
+   * Lists all sent invitations and their statuses
+   */
+  listInvitations: async () => {
+    return await apiClient.get<WorkerInvitation[]>("/workers/invitations");
+  },
+
+  /**
+   * DELETE /api/v1/workers/invitations/{invitation_id}
+   * Revokes a pending worker invitation
+   */
+  revokeInvitation: async (invitationId: string) => {
+    return await apiClient.delete(`/workers/invitations/${invitationId}`);
+  },
+
+  /**
+   * GET /api/v1/workers/{worker_id}/caseload
+   * Retrieves the specific patients assigned to a worker
+   */
+  getWorkerCaseload: async (workerId: string) => {
+    return await apiClient.get(`/workers/${workerId}/caseload`);
+  },
+
+  /**
+   * PATCH /api/v1/workers/{worker_id}/status
+   * Updates a worker's status (e.g., Active/Inactive)
+   */
+  updateWorkerStatus: async (
+    workerId: string,
+    status: "active" | "inactive"
+  ) => {
+    return await apiClient.patch(`/workers/${workerId}/status`, { status });
+  },
+};

@@ -126,6 +126,23 @@ export interface ResetPasswordResponse {
   message: string;
 }
 
+/* -------------------- Accept Invite -------------------- */
+export interface AcceptInviteRequest {
+  token: string;
+  password: string;
+}
+
+export interface AcceptInviteResponse {
+  status: "success";
+  status_code: 200;
+  message: string;
+  data: {
+    access_token: string;
+    refresh_token: string;
+    user: User;
+  };
+}
+
 /* -------------------- Auth API -------------------- */
 export const authApi = {
   /* Public */
@@ -138,6 +155,11 @@ export const authApi = {
   verifyEmail: (token: string) =>
     apiClient.get<VerifyEmailResponse>(
       `/auth/verify?token=${encodeURIComponent(token)}`
+    ),
+  acceptInvite: (data: AcceptInviteRequest) =>
+    apiClient.postNoAuth<AcceptInviteResponse, AcceptInviteRequest>(
+      "/auth/accept-invite",
+      data
     ),
 
   resendVerification: (data: ResendVerificationRequest) =>

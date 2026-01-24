@@ -4,7 +4,7 @@ import SignupForm from "@/components/auth/signup-form";
 
 export default function SignupPage() {
   return (
-    <AuthLayout overlayText="Get notified with each patient's attention.">
+    <AuthLayout>
       <SignupForm />
     </AuthLayout>
   );

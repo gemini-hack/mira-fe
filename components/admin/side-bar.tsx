@@ -3,80 +3,97 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, UploadCloud, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, UploadCloud, LogOut, X } from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
 const NAV_ITEMS = [
-  {
-    label: "Dashboard",
-    href: "/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Create Teams & Workers",
-    href: "/admin/create-team", // You will need to create this page
-    icon: Users,
-  },
+  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Create Teams & Workers", href: "/admin/create-team", icon: Users },
   {
     label: "Upload Hospital Data",
-    href: "/admin/upload-data", // You will need to create this page
+    href: "/admin/upload-data",
     icon: UploadCloud,
   },
 ];
 
-export default function SideBar() {
+interface SideBarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function SideBar({ isOpen, onClose }: SideBarProps) {
   const pathname = usePathname();
   const logoutMutation = useLogout();
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-100 fixed h-full z-10 flex flex-col">
-      {/* Logo / Brand Title */}
-      <div className="h-16 flex items-center px-6 border-b border-gray-100">
-        <h1 className="text-2xl font-bold text-[#1A237E]">Mira</h1>
-      </div>
+    <>
+      {/* Mobile Overlay - Highest z-index below sidebar */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-60 lg:hidden backdrop-blur-sm transition-opacity"
+          onClick={onClose}
+        />
+      )}
 
-      {/* Navigation Links */}
-      <nav className="flex-1 px-4 py-6 space-y-2">
-        {NAV_ITEMS.map((item) => {
-          // Check if this link is active. We use exact match for dashboard,
-          // and startsWith for sub-pages.
-          const isActive =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href);
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-medium ${
-                isActive
-                  ? "bg-[#1A237E] text-white"
-                  : "text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <item.icon size={20} />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Logout Section at the Bottom */}
-      <div className="p-4 border-t border-gray-100 mt-auto">
+      <aside
+        className={`
+        fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 flex flex-col transition-transform duration-300 ease-in-out
+        ${isOpen ? "translate-x-0 z-70" : "-translate-x-full z-70"} 
+        lg:translate-x-0 lg:z-50
+      `}
+      >
+        {/* Mobile Close Button */}
         <button
-          onClick={() => logoutMutation.mutate()}
-          disabled={logoutMutation.isPending}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors font-medium disabled:opacity-50"
+          onClick={onClose}
+          className="lg:hidden absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600"
         >
-          {logoutMutation.isPending ? (
-            <div className="h-5 w-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <LogOut size={20} />
-          )}
-          Logout
+          <X size={24} />
         </button>
-      </div>
-    </aside>
+
+        <div className="h-16 flex items-center px-6 border-b border-gray-100">
+          <h1 className="text-2xl font-bold text-[#1A237E]">Mira</h1>
+        </div>
+
+        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/admin"
+                ? pathname === "/admin"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${
+                  isActive
+                    ? "bg-[#1A237E] text-white shadow-lg shadow-blue-900/20"
+                    : "text-gray-500 hover:bg-gray-50"
+                }`}
+              >
+                <item.icon size={20} />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-gray-100 bg-white">
+          <button
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-colors font-bold disabled:opacity-50"
+          >
+            {logoutMutation.isPending ? (
+              <div className="h-5 w-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <LogOut size={20} />
+            )}
+            Logout
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

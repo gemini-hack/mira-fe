@@ -1,0 +1,38 @@
+import { ChevronRight } from "lucide-react";
+
+interface StatProps {
+  title: string;
+  value: string;
+  icon: React.ReactNode;
+  linkText?: string;
+  isActive?: boolean;
+}
+
+export default function StatCard({
+  title,
+  value,
+  icon,
+  linkText,
+  isActive,
+}: StatProps) {
+  return (
+    <div
+      className={`p-6 rounded-2xl border transition-all ${isActive ? "bg-[#EEF2FF] border-[#C7D2FE]" : "bg-white border-[#F3F4F6]"}`}
+    >
+      <div className="flex justify-between items-start mb-4">
+        <span className="text-xs font-bold text-[#4B5563] uppercase tracking-wider">
+          {title}
+        </span>
+        <div className={isActive ? "text-[#4338CA]" : ""}>{icon}</div>
+      </div>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[32px] font-bold text-[#111827]">{value}</span>
+        {linkText && (
+          <button className="text-[10px] font-bold text-[#4338CA] flex items-center gap-1 hover:underline">
+            {linkText} <ChevronRight size={12} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

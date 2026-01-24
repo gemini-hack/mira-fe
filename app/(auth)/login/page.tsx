@@ -4,7 +4,7 @@ import SignInForm from "@/components/auth/signin-form";
 
 export default function SigninPage() {
   return (
-    <AuthLayout overlayText="Get notified with each patient's attention.">
+    <AuthLayout>
       <SignInForm />
     </AuthLayout>
   );

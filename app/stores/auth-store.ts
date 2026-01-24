@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
 
 /* -------------------- User Type -------------------- */
 export interface AuthUser {
@@ -27,6 +27,7 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   user: AuthUser | null;
+  _hasHydrated: boolean;
   setAuth: (payload: {
     accessToken: string;
     refreshToken: string;
@@ -34,6 +35,7 @@ interface AuthState {
   }) => void;
   updateAccessToken: (accessToken: string) => void;
   clearAuth: () => void;
+  setHasHydrated: (state: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -42,6 +44,7 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       refreshToken: null,
       user: null,
+      _hasHydrated: false,
 
       setAuth: ({ accessToken, refreshToken, user }) =>
         set({
@@ -58,14 +61,20 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: null,
           user: null,
         }),
+
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
     }),
     {
       name: "auth-storage",
+      storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
         user: state.user,
       }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );
