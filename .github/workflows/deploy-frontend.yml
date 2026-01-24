@@ -54,7 +54,7 @@ jobs:
           key: ${{ secrets.GCP_SSH_KEY }}
           script: |
             # Wait for app to start
-            sleep 5
+            sleep 6
             
             # Check if PM2 process is running
             if pm2 list | grep -q "online.*mira-frontend"; then
