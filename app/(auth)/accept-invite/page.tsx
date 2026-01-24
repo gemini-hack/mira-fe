@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { authApi } from "@/app/lib/api/auth";
@@ -8,36 +8,32 @@ import { useAuthStore } from "@/app/stores/auth-store";
 import { Lock, CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import Button from "@/components/ui/button";
 
-// Define error type
 interface ApiError {
   message?: string;
 }
 
-export default function AcceptInvitePage() {
+// 1. Move your logic into a sub-component
+function InviteForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const token = searchParams.get("token");
 
-  // Form State
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState("");
 
-  // Mutation to accept invite
   const mutation = useMutation({
     mutationFn: (newPassword: string) =>
       authApi.acceptInvite({ token: token || "", password: newPassword }),
     onSuccess: (response) => {
-      // Auto-login the user upon successful account creation
       setAuth({
         accessToken: response.data.access_token,
         refreshToken: response.data.refresh_token,
         user: response.data.user,
       });
-      // Redirect to dashboard
       router.push("/admin/dashboard");
     },
   });
@@ -66,7 +62,6 @@ export default function AcceptInvitePage() {
     mutation.mutate(password);
   };
 
-  // If no token is present in the URL
   if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
@@ -100,7 +95,6 @@ export default function AcceptInvitePage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* New Password */}
           <div>
             <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
               New Password
@@ -128,7 +122,6 @@ export default function AcceptInvitePage() {
             </div>
           </div>
 
-          {/* Confirm Password */}
           <div>
             <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
               Confirm Password
@@ -149,7 +142,6 @@ export default function AcceptInvitePage() {
             </div>
           </div>
 
-          {/* Error Message */}
           {(validationError || mutation.isError) && (
             <div className="flex items-center gap-2 p-4 bg-red-50 rounded-2xl text-red-500 text-sm font-medium animate-in slide-in-from-top-2">
               <AlertCircle size={16} />
@@ -180,5 +172,20 @@ export default function AcceptInvitePage() {
         </p>
       </div>
     </div>
+  );
+}
+
+// 2. The Exported Page wraps the form in Suspense
+export default function AcceptInvitePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1A237E]" />
+        </div>
+      }
+    >
+      <InviteForm />
+    </Suspense>
   );
 }
