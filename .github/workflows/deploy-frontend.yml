@@ -30,14 +30,16 @@ jobs:
             echo "📦 Installing dependencies..."
             pnpm install --frozen-lockfile
             
-            
+
             # Build Next.js app
             echo "🔨 Building Next.js application..."
             NODE_OPTIONS="--max-old-space-size=1536" pnpm build
             
-            # Restart with PM2
-            echo "🔄 Restarting application..."
-            pm2 restart mira-frontend --update-env
+            # Restart with PM2 (Reload for Zero Downtime)
+            echo "🔄 Reloading application..."
+            # Using reload instead of restart for zero-downtime
+            # It reads configuration from ecosystem.config.js
+            pm2 reload ecosystem.config.js --update-env
             
             # Show status
             pm2 status
