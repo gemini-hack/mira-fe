@@ -2,8 +2,8 @@
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  // Added "outline" to the type definition
   variant?: "primary" | "secondary" | "ghost" | "outline";
+  size?: "sm" | "md" | "lg"; // Added size prop
   isLoading?: boolean;
 }
 
@@ -12,6 +12,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     {
       className = "",
       variant = "primary",
+      size = "md", // Default to medium
       isLoading,
       children,
       disabled,
@@ -19,32 +20,37 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    // baseStyles: Removed "w-full" so buttons only take up space they need by default
     const baseStyles =
-      "w-full px-6 py-3 rounded-[20px] font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+      "inline-flex items-center justify-center rounded-[20px] font-bold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
-      primary: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500",
+      primary: "bg-[#1A237E] text-white hover:bg-blue-900 focus:ring-[#1A237E]",
       secondary:
         "bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-300",
       ghost:
-        "bg-transparent text-blue-600 hover:bg-blue-50 focus:ring-blue-500",
-      // Added outline style (transparent background with a border)
+        "bg-transparent text-[#1A237E] hover:bg-blue-50 focus:ring-[#1A237E]",
       outline:
         "bg-transparent border border-gray-200 text-gray-700 hover:bg-gray-50 focus:ring-gray-200",
+    };
+
+    const sizes = {
+      sm: "px-4 py-2 text-xs rounded-xl",
+      md: "px-6 py-3 text-sm rounded-[18px]",
+      lg: "px-8 py-4 text-base rounded-[20px]",
     };
 
     return (
       <button
         ref={ref}
-        // Use the variant key to apply the styles
-        className={`${baseStyles} ${variants[variant]} ${className}`}
+        className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
         disabled={disabled || isLoading}
         {...props}
       >
         {isLoading ? (
           <span className="flex items-center justify-center">
             <svg
-              className="animate-spin -ml-1 mr-3 h-5 w-5 text-current"
+              className="animate-spin -ml-1 mr-3 h-4 w-4 text-current"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -63,7 +69,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            Loading...
+            Processing...
           </span>
         ) : (
           children

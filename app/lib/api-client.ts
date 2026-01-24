@@ -34,7 +34,6 @@ async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let errorMessage = "An error occurred";
 
-    // Type-safe extraction of error messages without using 'any'
     if (data && typeof data === "object") {
       const errorData = data as ApiErrorResponse;
       errorMessage = errorData.message || errorData.error || errorMessage;
@@ -51,20 +50,29 @@ export async function refreshAccessToken(): Promise<string> {
   const { refreshToken, updateAccessToken, clearAuth } =
     useAuthStore.getState();
 
+  console.warn("🔄 Attempting to refresh token...");
+
   if (!refreshToken) {
     clearAuth();
     throw new ApiError(401, "No refresh token available");
   }
 
   try {
-    // Call the authApi refresh method to get a new token
+    console.warn(
+      "📤 Sending refresh request with token:",
+      refreshToken.substring(0, 20) + "..."
+    );
     const response = await authApi.refresh(refreshToken);
     const newToken = response.data.access_token;
 
     updateAccessToken(newToken);
     return newToken;
   } catch (error) {
-    clearAuth();
+    // Only clear auth if it's specifically a 401 error
+    if (error instanceof ApiError && error.status === 401) {
+      clearAuth();
+    }
+
     throw error;
   }
 }
@@ -97,19 +105,26 @@ async function authorizedFetch(
     headers,
   });
 
-  if (response.status === 401) {
+  // Only try to refresh if we get a 401 AND it's not the refresh endpoint itself
+  if (response.status === 401 && !endpoint.includes("/auth/refresh")) {
+    console.warn("⚠️ Got 401, attempting token refresh...");
     try {
       const newToken = await getFreshAccessToken();
       headers.set("Authorization", `Bearer ${newToken}`);
+
       response = await fetch(`${API_BASE_URL}${endpoint}`, {
         ...options,
         headers,
       });
+
+      if (response.ok) {
+      }
     } catch {
       clearAuth();
       throw new ApiError(401, "Session expired");
     }
   }
+
   return response;
 }
 
@@ -130,6 +145,20 @@ export const apiClient = {
   ): Promise<T> => {
     const response = await authorizedFetch(endpoint, {
       method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      ...options,
+    });
+    return handleResponse<T>(response);
+  },
+
+  patch: async <T, B = unknown>(
+    endpoint: string,
+    body?: B,
+    options?: RequestInit
+  ): Promise<T> => {
+    const response = await authorizedFetch(endpoint, {
+      method: "PATCH",
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       ...options,
