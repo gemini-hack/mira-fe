@@ -1,8 +1,7 @@
 import { useAuthStore } from "../stores/auth-store";
-import { authApi } from "./api/auth";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
 
 /* -------------------- Types & Interfaces -------------------- */
 export interface ApiErrorResponse {
@@ -24,15 +23,23 @@ export class ApiError<T = unknown> extends Error {
 
 /* -------------------- Response handler -------------------- */
 async function handleResponse<T>(response: Response): Promise<T> {
-  let data: unknown = null;
+  let data: any = null;
+  const contentType = response.headers.get("content-type");
+
   try {
-    data = await response.json();
-  } catch {
+    // Only attempt to parse if there is content and it's JSON
+    if (response.status !== 204 && contentType?.includes("application/json")) {
+      data = await response.json();
+    } else if (response.status !== 204) {
+      data = await response.text();
+    }
+  } catch (e) {
+    console.error("[apiClient] Failed to parse response body:", e);
     data = null;
   }
 
   if (!response.ok) {
-    let errorMessage = "An error occurred";
+    let errorMessage = `Error: ${response.status} ${response.statusText}`;
 
     if (data && typeof data === "object") {
       const errorData = data as ApiErrorResponse;
@@ -42,7 +49,9 @@ async function handleResponse<T>(response: Response): Promise<T> {
     throw new ApiError(response.status, errorMessage, data);
   }
 
-  return data as T;
+  // CRITICAL FIX: If success but data is null, return empty object to prevent UI crashes
+  // This prevents the "Cannot read properties of null (reading 'data')" error
+  return (data === null ? {} : data) as T;
 }
 
 /* -------------------- Refresh logic -------------------- */
@@ -50,29 +59,37 @@ export async function refreshAccessToken(): Promise<string> {
   const { refreshToken, updateAccessToken, clearAuth } =
     useAuthStore.getState();
 
-  console.warn("🔄 Attempting to refresh token...");
-
   if (!refreshToken) {
     clearAuth();
     throw new ApiError(401, "No refresh token available");
   }
 
   try {
-    console.warn(
-      "📤 Sending refresh request with token:",
-      refreshToken.substring(0, 20) + "..."
-    );
-    const response = await authApi.refresh(refreshToken);
-    const newToken = response.data.access_token;
+    // FIX: Using native fetch to avoid circular dependency with authApi
+    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Refresh failed with status: ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    // Check both common nesting patterns: result.data.access_token or result.access_token
+    const newToken = result?.data?.access_token || result?.access_token;
+
+    if (!newToken) {
+      throw new Error("New access token not found in refresh response");
+    }
 
     updateAccessToken(newToken);
     return newToken;
   } catch (error) {
-    // Only clear auth if it's specifically a 401 error
-    if (error instanceof ApiError && error.status === 401) {
-      clearAuth();
-    }
-
+    console.error("[apiClient] Token refresh critical failure:", error);
+    clearAuth();
     throw error;
   }
 }
@@ -105,21 +122,19 @@ async function authorizedFetch(
     headers,
   });
 
-  // Only try to refresh if we get a 401 AND it's not the refresh endpoint itself
+  // Handle 401 Unauthorized - attempt token refresh
   if (response.status === 401 && !endpoint.includes("/auth/refresh")) {
-    console.warn("⚠️ Got 401, attempting token refresh...");
     try {
       const newToken = await getFreshAccessToken();
       headers.set("Authorization", `Bearer ${newToken}`);
 
+      // Retry the original request with the new token
       response = await fetch(`${API_BASE_URL}${endpoint}`, {
         ...options,
         headers,
       });
-
-      if (response.ok) {
-      }
-    } catch {
+    } catch (err) {
+      console.error("[apiClient] Auth refresh retry failed:", err);
       clearAuth();
       throw new ApiError(401, "Session expired");
     }

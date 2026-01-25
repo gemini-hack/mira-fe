@@ -3,12 +3,20 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, UploadCloud, LogOut, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  UploadCloud,
+  LogOut,
+  X,
+  Database,
+} from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Create Teams & Workers", href: "/admin/create-team", icon: Users },
+  { label: "Teams & Workers", href: "/admin/create-team", icon: Users },
+  { label: "Manage Patients", href: "/admin/patients", icon: Database },
   {
     label: "Upload Hospital Data",
     href: "/admin/upload-data",
