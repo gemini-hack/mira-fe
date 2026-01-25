@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { workersApi, InviteWorkerDTO } from "@/app/lib/api/workers";
+// 1. Updated Import: Import teamsApi and DTO from your teams file
+import { teamsApi, InviteWorkerDTO } from "@/app/lib/api/teams";
 import {
   CheckCircle2,
   X,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import Button from "@/components/ui/button";
 import AuthInput from "@/components/auth/auth-input";
+import { toast } from "sonner";
 
 interface InviteWorkerModalProps {
   teamId: string;
@@ -36,18 +38,23 @@ export default function InviteWorkerModal({
     role: "worker",
   });
 
+  // 2. Updated Mutation: Call teamsApi.inviteWorker
+  // Note: We pass the teamId and the data separately as defined in teamsApi
   const inviteMutation = useMutation({
-    mutationFn: (data: InviteWorkerDTO) => workersApi.inviteWorker(data),
+    mutationFn: (data: InviteWorkerDTO) => teamsApi.inviteWorker(teamId, data),
+    onSuccess: () => {
+      toast.success(`Invitation sent to ${formData.email}`);
+    },
   });
 
   const handleInvite = () => {
     if (!formData.email || !formData.email.includes("@")) return;
 
+    // 3. Updated Payload: Send the object matching InviteWorkerDTO
     inviteMutation.mutate({
       email: formData.email,
       first_name: formData.first_name || undefined,
       last_name: formData.last_name || undefined,
-      team_id: teamId,
       role: formData.role,
     });
   };
@@ -93,7 +100,6 @@ export default function InviteWorkerModal({
           Send a joining link to a new coordinator or care worker.
         </p>
 
-        {/* --- New Notification Banner --- */}
         <div className="flex gap-3 p-4 bg-amber-50 rounded-2xl border border-amber-100 mb-6">
           <Info className="text-amber-600 shrink-0" size={20} />
           <div className="text-xs text-amber-700 leading-relaxed">
@@ -137,7 +143,6 @@ export default function InviteWorkerModal({
             required
           />
 
-          {/* Role Selection */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
               Professional Role

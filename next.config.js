@@ -3,8 +3,8 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/:path*", // local path you call in frontend
-        destination: "https://www.miraproject.online/api/v1/:path*", // actual backend
+        source: "/api/:path*",
+        destination: "https://miraproject.online/api/v1/:path*",
       },
     ];
   },

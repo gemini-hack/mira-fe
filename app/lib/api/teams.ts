@@ -7,14 +7,43 @@ export interface Team {
   id: string;
   name: string;
   description?: string;
-  workerCount?: number;
-  created_at?: string;
+  is_active: boolean;
+  member_count: number;
+  patient_count: number;
+  created_at: string;
 }
 
-export interface TeamMember {
-  user_id: string;
-  role?: string;
-  joined_at?: string;
+export interface TeamsResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: {
+    teams: Team[];
+    total: number;
+    skip: number;
+    limit: number;
+  };
+}
+
+// Add this interface to define what the invitation response looks like
+export interface InvitationResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: {
+    id: string;
+    email: string;
+    team_id: string;
+    status: string;
+    created_at: string;
+  };
+}
+
+export interface TeamDetailResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: Team;
 }
 
 export interface CreateTeamDTO {
@@ -22,45 +51,75 @@ export interface CreateTeamDTO {
   description?: string;
 }
 
+// NEW: Interface for the Invitation payload
+export interface InviteWorkerDTO {
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  role?: string; // Adjust based on your specific backend roles
+}
+
 /**
  * Teams API Service
  */
 export const teamsApi = {
-  // POST /api/v1/teams - Create a team
-  createTeam: (data: CreateTeamDTO) => apiClient.post<Team>("/teams", data),
+  listTeamsRaw: async (): Promise<TeamsResponse> => {
+    const response = await apiClient.get<TeamsResponse>("/teams");
+    return response;
+  },
 
-  // GET /api/v1/teams - List all teams
-  listTeams: () => apiClient.get<Team[]>("/teams"),
+  listTeams: async (): Promise<Team[]> => {
+    const response = await apiClient.get<TeamsResponse>("/teams");
+    return response.data.teams;
+  },
 
-  // GET /api/v1/teams/{team_id} - Get team details
-  getTeamDetails: (teamId: string) => apiClient.get<Team>(`/teams/${teamId}`),
+  getTeamDetails: async (teamId: string): Promise<Team> => {
+    const response = await apiClient.get<TeamDetailResponse>(
+      `/teams/${teamId}`
+    );
+    return response.data;
+  },
 
-  // PATCH /api/v1/teams/{team_id} - Update team
-  updateTeam: (teamId: string, data: Partial<CreateTeamDTO>) =>
-    apiClient.patch<Team>(`/teams/${teamId}`, data),
+  createTeam: async (data: CreateTeamDTO): Promise<Team> => {
+    const response = await apiClient.post<TeamDetailResponse>("/teams", data);
+    return response.data;
+  },
 
-  // DELETE /api/v1/teams/{team_id} - Delete team
+  updateTeam: async (
+    teamId: string,
+    data: Partial<CreateTeamDTO>
+  ): Promise<Team> => {
+    const response = await apiClient.patch<TeamDetailResponse>(
+      `/teams/${teamId}`,
+      data
+    );
+    return response.data;
+  },
+
   deleteTeam: (teamId: string) => apiClient.delete(`/teams/${teamId}`),
 
-  // POST /api/v1/teams/{team_id}/members - Add member to team
+  /**
+   * Invite new worker to team
+   * POST /api/v1/teams/{team_id}/invitations
+   */
+  inviteWorker: async (
+    teamId: string,
+    data: InviteWorkerDTO
+  ): Promise<InvitationResponse> => {
+    return apiClient.post(`/teams/${teamId}/invitations`, data);
+  },
+
   addMember: (teamId: string, email: string) =>
     apiClient.post(`/teams/${teamId}/members`, { email }),
 
-  // DELETE /api/v1/teams/{team_id}/members/{user_id} - Remove member from team
   removeMember: (teamId: string, userId: string) =>
     apiClient.delete(`/teams/${teamId}/members/${userId}`),
 
-  // POST /api/v1/teams/{team_id}/patients - Assign patient to team
   assignPatient: (teamId: string, patientId: string) =>
-    apiClient.post(`/teams/${teamId}/patients`, { patient_id: patientId }),
-
-  // POST /api/v1/teams/{team_id}/patients/bulk - Bulk assign patients to team
-  bulkAssignPatients: (teamId: string, patientIds: string[]) =>
-    apiClient.post(`/teams/${teamId}/patients/bulk`, {
-      patient_ids: patientIds,
+    apiClient.post(`/teams/${teamId}/patients`, {
+      patient_id: patientId,
     }),
 
-  // DELETE /api/v1/teams/{team_id}/patients/{patient_id} - Unassign patient from team
   unassignPatient: (teamId: string, patientId: string) =>
     apiClient.delete(`/teams/${teamId}/patients/${patientId}`),
 };
