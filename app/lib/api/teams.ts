@@ -1,8 +1,17 @@
 import { apiClient } from "../api-client";
 
 /**
- * Interface Definitions based on Swagger docs
+ * Interface Definitions
  */
+export interface TeamMember {
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: "doctor" | "nurse" | "admin" | string;
+  joined_at: string;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -11,6 +20,11 @@ export interface Team {
   member_count: number;
   patient_count: number;
   created_at: string;
+}
+
+// Detailed team includes the members list
+export interface TeamDetail extends Team {
+  members: TeamMember[];
 }
 
 export interface TeamsResponse {
@@ -25,7 +39,13 @@ export interface TeamsResponse {
   };
 }
 
-// Add this interface to define what the invitation response looks like
+export interface TeamDetailResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: TeamDetail; // Updated to use TeamDetail
+}
+
 export interface InvitationResponse {
   status: string;
   status_code: number;
@@ -39,24 +59,16 @@ export interface InvitationResponse {
   };
 }
 
-export interface TeamDetailResponse {
-  status: string;
-  status_code: number;
-  message: string;
-  data: Team;
-}
-
 export interface CreateTeamDTO {
   name: string;
   description?: string;
 }
 
-// NEW: Interface for the Invitation payload
 export interface InviteWorkerDTO {
   email: string;
   first_name?: string;
   last_name?: string;
-  role?: string; // Adjust based on your specific backend roles
+  role?: string;
 }
 
 /**
@@ -64,8 +76,7 @@ export interface InviteWorkerDTO {
  */
 export const teamsApi = {
   listTeamsRaw: async (): Promise<TeamsResponse> => {
-    const response = await apiClient.get<TeamsResponse>("/teams");
-    return response;
+    return await apiClient.get<TeamsResponse>("/teams");
   },
 
   listTeams: async (): Promise<Team[]> => {
@@ -73,14 +84,15 @@ export const teamsApi = {
     return response.data.teams;
   },
 
-  getTeamDetails: async (teamId: string): Promise<Team> => {
+  // Updated to return TeamDetail (includes members)
+  getTeamDetails: async (teamId: string): Promise<TeamDetail> => {
     const response = await apiClient.get<TeamDetailResponse>(
       `/teams/${teamId}`
     );
     return response.data;
   },
 
-  createTeam: async (data: CreateTeamDTO): Promise<Team> => {
+  createTeam: async (data: CreateTeamDTO): Promise<TeamDetail> => {
     const response = await apiClient.post<TeamDetailResponse>("/teams", data);
     return response.data;
   },
@@ -88,7 +100,7 @@ export const teamsApi = {
   updateTeam: async (
     teamId: string,
     data: Partial<CreateTeamDTO>
-  ): Promise<Team> => {
+  ): Promise<TeamDetail> => {
     const response = await apiClient.patch<TeamDetailResponse>(
       `/teams/${teamId}`,
       data
@@ -98,10 +110,6 @@ export const teamsApi = {
 
   deleteTeam: (teamId: string) => apiClient.delete(`/teams/${teamId}`),
 
-  /**
-   * Invite new worker to team
-   * POST /api/v1/teams/{team_id}/invitations
-   */
   inviteWorker: async (
     teamId: string,
     data: InviteWorkerDTO

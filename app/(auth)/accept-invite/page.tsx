@@ -34,7 +34,7 @@ function InviteForm() {
         refreshToken: response.data.refresh_token,
         user: response.data.user,
       });
-      router.push("/admin/dashboard");
+      router.push("/workers");
     },
   });
 

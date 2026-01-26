@@ -10,13 +10,16 @@ import {
   LogOut,
   X,
   Database,
+  Calendar, // Added for Appointments
 } from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Appointments", href: "/admin/appointments", icon: Calendar },
   { label: "Teams & Workers", href: "/admin/create-team", icon: Users },
   { label: "Manage Patients", href: "/admin/patients", icon: Database },
+  { label: "Appointments", href: "/admin/appointments", icon: Calendar },
   {
     label: "Upload Hospital Data",
     href: "/admin/upload-data",

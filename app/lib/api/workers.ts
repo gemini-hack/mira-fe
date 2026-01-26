@@ -13,12 +13,12 @@ export interface Worker {
   created_at: string;
 }
 
-export interface WorkerInvitation {
-  id: string;
-  email: string;
-  role: string;
-  status: "pending" | "expired" | "revoked";
-  created_at: string;
+// The standard envelope for your API responses
+export interface ApiResponse<T> {
+  status: string;
+  status_code: number;
+  message: string;
+  data: T;
 }
 
 export interface InviteWorkerDTO {
@@ -27,6 +27,19 @@ export interface InviteWorkerDTO {
   team_id?: string;
   first_name?: string;
   last_name?: string;
+}
+
+export interface WorkerInvitation {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  team_id: string;
+  team_name: string;
+  status: "pending" | "expired" | "revoked" | "accepted";
+  expires_at: string;
+  created_at: string;
 }
 
 export const workersApi = {
