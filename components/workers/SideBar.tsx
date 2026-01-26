@@ -9,6 +9,7 @@ import {
   CheckSquare,
   LogOut,
   X,
+  Calendar,
 } from "lucide-react";
 import { useAuthStore } from "@/app/stores/auth-store";
 
@@ -28,6 +29,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: <LayoutDashboard size={20} />,
     },
     {
+      name: "Appointments",
+      href: "/workers/appointments",
+      icon: <Calendar size={20} />,
+    },
+    {
       name: "Daily Care Queue",
       href: "/workers/queue",
       icon: <ListTodo size={20} />,
@@ -44,7 +50,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-60 lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/40 z-60 lg:hidden backdrop-blur-sm transition-opacity"
           onClick={onClose}
         />
       )}
@@ -59,7 +65,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Mobile Close Button */}
         <button
           onClick={onClose}
-          className="lg:hidden absolute top-5 right-5 text-gray-400 hover:text-gray-600"
+          className="lg:hidden absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-2"
         >
           <X size={24} />
         </button>
@@ -70,15 +76,22 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-4 space-y-2">
+        <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
           {menuItems.map((item) => {
-            const isActive = pathname === item.href;
+            // Check if this is the base dashboard link
+            const isDashboard = item.href === "/workers";
+
+            // If it's the dashboard, only highlight on exact match.
+            // For other items, highlight if the pathname starts with the href (to support sub-pages).
+            const isActive = isDashboard
+              ? pathname === item.href
+              : pathname.startsWith(item.href);
 
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={onClose} // Close on click for mobile UX
+                onClick={onClose}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all ${
                   isActive
                     ? "bg-[#1A237E] text-white shadow-lg shadow-blue-900/20"
@@ -94,8 +107,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           })}
         </nav>
 
-        {/* Logout */}
-        <div className="p-4 border-t border-gray-50 bg-white">
+        {/* Logout Section */}
+        <div className="p-4 border-t border-gray-100 bg-white">
           <button
             onClick={() => clearAuth()}
             className="flex items-center gap-3 w-full px-4 py-3 text-[#EF4444] font-semibold hover:bg-red-50 rounded-xl transition-colors"

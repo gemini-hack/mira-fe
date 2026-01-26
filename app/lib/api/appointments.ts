@@ -1,0 +1,87 @@
+import { apiClient } from "../api-client";
+import { ApiResponse } from "./workers";
+
+export interface Appointment {
+  id: string;
+  patient_id: string;
+  patient_name: string;
+  worker_id: string;
+  worker_name: string;
+  appointment_date: string;
+  status: "scheduled" | "completed" | "no-show" | "cancelled";
+  notes?: string;
+  reason?: string;
+}
+
+export interface CreateAppointmentDTO {
+  patient_id: string;
+  worker_id: string;
+  appointment_date: string;
+  reason: string;
+  notes?: string;
+}
+
+export const appointmentsApi = {
+  /** POST /api/v1/appointments */
+  create: async (data: CreateAppointmentDTO) => {
+    const response = await apiClient.post<ApiResponse<Appointment>>(
+      "/appointments",
+      data
+    );
+    return response.data;
+  },
+
+  /** GET /api/v1/appointments */
+  list: async (params?: { worker_id?: string; status?: string }) => {
+    // Manually building query string to avoid 'params' RequestInit error
+    const searchParams = new URLSearchParams();
+    if (params?.worker_id) searchParams.append("worker_id", params.worker_id);
+    if (params?.status) searchParams.append("status", params.status);
+    const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
+
+    const response = await apiClient.get<ApiResponse<Appointment[]>>(
+      `/appointments${query}`
+    );
+    return response.data;
+  },
+
+  /** GET /api/v1/appointments/{id} */
+  getById: async (id: string) => {
+    const response = await apiClient.get<ApiResponse<Appointment>>(
+      `/appointments/${id}`
+    );
+    return response.data;
+  },
+
+  /** PATCH /api/v1/appointments/{id} */
+  update: async (id: string, data: Partial<CreateAppointmentDTO>) => {
+    const response = await apiClient.patch<ApiResponse<Appointment>>(
+      `/appointments/${id}`,
+      data
+    );
+    return response.data;
+  },
+
+  /** DELETE /api/v1/appointments/{id} */
+  cancel: async (id: string) => {
+    return await apiClient.delete(`/appointments/${id}`);
+  },
+
+  /** POST /api/v1/appointments/{id}/mark-no-show */
+  markNoShow: async (id: string) => {
+    const response = await apiClient.post<ApiResponse<Appointment>>(
+      `/appointments/${id}/mark-no-show`,
+      {}
+    );
+    return response.data;
+  },
+
+  /** POST /api/v1/appointments/{id}/complete */
+  markCompleted: async (id: string) => {
+    const response = await apiClient.post<ApiResponse<Appointment>>(
+      `/appointments/${id}/complete`,
+      {}
+    );
+    return response.data;
+  },
+};
