@@ -35,6 +35,11 @@ interface TeamInvitation {
   status?: string;
 }
 
+// Define the shape of the API response if it's wrapped in a data object
+interface InvitationsResponse {
+  data?: WorkerInvitation[];
+}
+
 export default function ManageTeamPage() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
@@ -73,12 +78,33 @@ export default function ManageTeamPage() {
     WorkerInvitation[]
   >({
     queryKey: ["team-invitations", id],
-    queryFn: workersApi.listInvitations,
+    queryFn: async () => {
+      const response = await workersApi.listInvitations();
+
+      // Type-safe check for array vs wrapped object
+      if (Array.isArray(response)) {
+        return response;
+      }
+
+      const wrapped = response as InvitationsResponse;
+      return wrapped?.data || [];
+    },
   });
 
   const filteredInvitations = useMemo<TeamInvitation[]>(() => {
-    if (!invitationsData) return [];
-    return invitationsData.filter((inv) => !inv.team_id || inv.team_id === id);
+    // Cast to unknown first if you need to safely handle unexpected types,
+    // but here we rely on the queryFn always returning an array.
+    const dataArray = Array.isArray(invitationsData) ? invitationsData : [];
+
+    return dataArray
+      .filter((inv) => !inv.team_id || inv.team_id === id)
+      .map((inv) => ({
+        id: inv.id,
+        email: inv.email,
+        role: inv.role,
+        team_id: inv.team_id,
+        status: inv.status,
+      }));
   }, [invitationsData, id]);
 
   /* ---------------- MUTATIONS ---------------- */
@@ -144,8 +170,6 @@ export default function ManageTeamPage() {
       </div>
     );
   }
-
-  /* ---------------- UI ---------------- */
 
   return (
     <div className="max-w-5xl mx-auto py-10 px-4 space-y-8">
@@ -266,7 +290,6 @@ export default function ManageTeamPage() {
 
       {/* MEMBERS & INVITES */}
       <div className="grid md:grid-cols-2 gap-8">
-        {/* MEMBERS */}
         <div className="bg-white rounded-3xl p-6 border">
           <div className="flex justify-between mb-4">
             <h3 className="font-bold flex items-center gap-2">
@@ -299,7 +322,6 @@ export default function ManageTeamPage() {
           )}
         </div>
 
-        {/* INVITATIONS */}
         <div className="bg-white rounded-3xl p-6 border">
           <div className="flex justify-between mb-4">
             <h3 className="font-bold flex items-center gap-2">
@@ -341,7 +363,6 @@ export default function ManageTeamPage() {
         </div>
       </div>
 
-      {/* PATIENTS PLACEHOLDER */}
       <div className="bg-white rounded-3xl p-6 border">
         <h3 className="font-bold flex items-center gap-2 mb-4">
           <Database size={18} /> Assigned Patients
