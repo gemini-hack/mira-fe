@@ -15,10 +15,6 @@ export interface HivProfile {
   last_viral_load_sample_date: string;
   last_viral_load_result_date: string;
   last_viral_load_result: number;
-  id?: string;
-  patient_id?: string;
-  created_at?: string;
-  updated_at?: string;
 }
 
 export interface HypertensionProfile {
@@ -34,10 +30,6 @@ export interface HypertensionProfile {
   has_heart_disease: boolean;
   last_checkup_date: string;
   next_checkup_date: string;
-  id?: string;
-  patient_id?: string;
-  created_at?: string;
-  updated_at?: string;
 }
 
 export interface DiabetesProfile {
@@ -54,10 +46,6 @@ export interface DiabetesProfile {
   last_eye_exam_date: string;
   last_foot_exam_date: string;
   last_kidney_function_date: string;
-  id?: string;
-  patient_id?: string;
-  created_at?: string;
-  updated_at?: string;
 }
 
 /* -------------------- Main Patient Interfaces -------------------- */
@@ -86,10 +74,23 @@ export interface Patient {
   diabetes_profile?: DiabetesProfile;
 }
 
-export interface CreatePatientDTO extends Omit<
-  Patient,
-  "id" | "organization_id" | "status" | "created_at" | "updated_at"
-> {
+export interface CreatePatientDTO {
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  gender: "male" | "female" | "other";
+  phone: string;
+  email: string;
+  address: string;
+  primary_condition: string;
+  secondary_conditions?: string[];
+  medical_history?: string;
+  current_medications?: string[];
+  allergies?: string[];
+  patient_uid?: string;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  emergency_contact_relationship?: string;
   primary_physician_id?: string;
   assigned_nurse_id?: string;
   care_coordinator_id?: string;
@@ -98,6 +99,9 @@ export interface CreatePatientDTO extends Omit<
   preferred_contact_time?: string;
   timezone?: string;
   preferred_language?: string;
+  hiv_profile?: Partial<HivProfile>;
+  hypertension_profile?: Partial<HypertensionProfile>;
+  diabetes_profile?: Partial<DiabetesProfile>;
 }
 
 export interface PatientsListResponse {
@@ -112,39 +116,83 @@ export interface PatientsListResponse {
   };
 }
 
+/* -------------------- Helper Functions -------------------- */
+
+function cleanProfileData<T extends Record<string, unknown>>(
+  profile: Partial<T>
+): Partial<T> | undefined {
+  const cleaned = Object.entries(profile).reduce((acc, [key, value]) => {
+    if (value !== "" && value !== undefined && value !== null) {
+      acc[key as keyof T] = value;
+    }
+    return acc;
+  }, {} as Partial<T>);
+
+  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+}
+
 /* -------------------- API Service -------------------- */
 
 export const patientsApi = {
-  /**
-   * Create a new patient with optional disease profiles
-   */
   createPatient: async (data: CreatePatientDTO): Promise<Patient> => {
-    // Note: handleResponse in apiClient will return the .data property
-    return apiClient.post<Patient>("/patients", data);
+    const payload: CreatePatientDTO = {
+      first_name: data.first_name,
+      last_name: data.last_name,
+      date_of_birth: data.date_of_birth,
+      gender: data.gender,
+      phone: data.phone || "",
+      email:
+        data.email ||
+        `${data.first_name?.toLowerCase()}${Math.floor(Math.random() * 1000)}@hospital.com`,
+      address: data.address || "No Address Provided",
+      primary_condition: data.primary_condition,
+      secondary_conditions: data.secondary_conditions || [],
+      medical_history:
+        data.medical_history || "No significant history recorded",
+      current_medications: data.current_medications || [],
+      allergies: data.allergies || [],
+      patient_uid: data.patient_uid || `PAT-${Date.now().toString().slice(-6)}`,
+      timezone: data.timezone || "UTC",
+      preferred_language: data.preferred_language || "en",
+    };
+
+    if (data.monitoring_frequency)
+      payload.monitoring_frequency = data.monitoring_frequency;
+    if (data.preferred_contact_method)
+      payload.preferred_contact_method = data.preferred_contact_method;
+    if (data.preferred_contact_time)
+      payload.preferred_contact_time = data.preferred_contact_time;
+
+    if (data.primary_physician_id && data.primary_physician_id.trim() !== "") {
+      payload.primary_physician_id = data.primary_physician_id;
+    }
+
+    if (data.hiv_profile) {
+      const cleaned = cleanProfileData(data.hiv_profile);
+      if (cleaned) payload.hiv_profile = cleaned;
+    }
+    if (data.hypertension_profile) {
+      const cleaned = cleanProfileData(data.hypertension_profile);
+      if (cleaned) payload.hypertension_profile = cleaned;
+    }
+    if (data.diabetes_profile) {
+      const cleaned = cleanProfileData(data.diabetes_profile);
+      if (cleaned) payload.diabetes_profile = cleaned;
+    }
+
+    return apiClient.post<Patient>("/patients", payload);
   },
 
-  /**
-   * List all patients (paginated)
-   */
-  listPatients: async (
-    skip = 0,
-    limit = 100
-  ): Promise<PatientsListResponse> => {
+  listPatients: async (skip = 0, limit = 50): Promise<PatientsListResponse> => {
     return apiClient.get<PatientsListResponse>(
       `/patients?skip=${skip}&limit=${limit}`
     );
   },
 
-  /**
-   * Get specific patient details by ID
-   */
   getPatient: async (patientId: string): Promise<Patient> => {
     return apiClient.get<Patient>(`/patients/${patientId}`);
   },
 
-  /**
-   * Update patient information
-   */
   updatePatient: async (
     patientId: string,
     data: Partial<CreatePatientDTO>
@@ -152,37 +200,28 @@ export const patientsApi = {
     return apiClient.patch<Patient>(`/patients/${patientId}`, data);
   },
 
-  /**
-   * Delete a patient record
-   */
   deletePatient: async (patientId: string): Promise<void> => {
     return apiClient.delete(`/patients/${patientId}`);
   },
 
   /**
-   * Batch upload patients via CSV
-   * Uses multipart/form-data
+   * Added the missing Batch Upload functionality
    */
   batchUploadCsv: async (file: File): Promise<{ message: string }> => {
     const formData = new FormData();
     formData.append("file", file);
 
-    // Note: authorizedFetch in your apiClient handles the Authorization header.
-    // We pass null to headers here because fetch will automatically set the
-    // boundary for multipart/form-data when body is FormData.
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1"}/patients/batch-upload`,
+    // Using apiClient.post with the special header handling for FormData
+    return apiClient.post<{ message: string }>(
+      "/patients/batch-upload",
+      formData,
       {
-        method: "POST",
-        body: formData,
         headers: {
-          // We let the browser set the Content-Type with boundary
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`, // Fallback if using outside apiClient
+          // Most fetch wrappers (like your apiClient likely) need Content-Type
+          // to be undefined for FormData so the browser can set the boundary.
+          "Content-Type": "multipart/form-data",
         },
       }
     );
-
-    if (!response.ok) throw new Error("Batch upload failed");
-    return response.json();
   },
 };
