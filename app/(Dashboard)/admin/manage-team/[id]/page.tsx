@@ -15,8 +15,9 @@ import {
   AlertTriangle,
   Loader2,
   Mail,
+  User as UserIcon,
 } from "lucide-react";
-import { teamsApi, Team } from "@/app/lib/api/teams";
+import { teamsApi, TeamDetail } from "@/app/lib/api/teams";
 import Button from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -37,13 +38,11 @@ export default function ManageTeamPage() {
 
   const [editData, setEditData] = useState({ name: "", description: "" });
 
-  // 1. Get Team Details
-  const { data: team, isLoading } = useQuery<Team>({
+  // 1. Get Team Details (Now using TeamDetail to include members)
+  const { data: team, isLoading } = useQuery<TeamDetail>({
     queryKey: ["team", id],
     queryFn: async () => {
       const data = await teamsApi.getTeamDetails(id);
-
-      // Update local state for editing once data arrives
       if (data) {
         setEditData({
           name: data.name || "",
@@ -55,14 +54,19 @@ export default function ManageTeamPage() {
     refetchOnWindowFocus: false,
   });
 
-  // Update Page Title dynamically
-  useEffect(() => {
-    if (team?.name) {
-      document.title = `Manage | ${team.name}`;
-    }
-  }, [team?.name]);
+  // 2. Remove Member Mutation
+  const removeMemberMutation = useMutation({
+    mutationFn: (userId: string) => teamsApi.removeMember(id, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["team", id] });
+      toast.success("Member removed from team");
+    },
+    onError: () => {
+      toast.error("Failed to remove member");
+    },
+  });
 
-  // 2. Update Team Mutation
+  // 3. Update Team Mutation
   const updateMutation = useMutation({
     mutationFn: (data: { name: string; description: string }) =>
       teamsApi.updateTeam(id, data),
@@ -76,7 +80,7 @@ export default function ManageTeamPage() {
     },
   });
 
-  // 3. Delete Team Mutation
+  // 4. Delete Team Mutation
   const deleteMutation = useMutation({
     mutationFn: () => teamsApi.deleteTeam(id),
     onSuccess: () => {
@@ -89,9 +93,16 @@ export default function ManageTeamPage() {
     },
   });
 
+  // Update Page Title
+  useEffect(() => {
+    if (team?.name) {
+      document.title = `Manage | ${team.name}`;
+    }
+  }, [team?.name]);
+
   if (isLoading)
     return (
-      <div className="flex flex-col items-center justify-center min-h-100 space-y-4">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <Loader2 className="animate-spin text-[#1A237E]" size={32} />
         <div className="text-gray-400 font-medium">
           Synchronizing team configuration...
@@ -101,9 +112,7 @@ export default function ManageTeamPage() {
 
   return (
     <div className="max-w-5xl mx-auto py-10 px-4 space-y-8 animate-in fade-in duration-500">
-      {/* --- MODALS --- */}
-
-      {/* Delete Confirmation Modal */}
+      {/* --- MODALS (Unchanged Logic) --- */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200">
@@ -116,15 +125,12 @@ export default function ManageTeamPage() {
             <p className="text-gray-500 mb-8 leading-relaxed">
               Are you sure you want to delete{" "}
               <span className="font-bold text-gray-800">{team?.name}</span>?
-              This will unassign all members and patients. This action cannot be
-              undone.
             </p>
             <div className="flex gap-3">
               <Button
                 variant="outline"
                 className="flex-1"
                 onClick={() => setShowDeleteModal(false)}
-                disabled={deleteMutation.isPending}
               >
                 Cancel
               </Button>
@@ -140,7 +146,6 @@ export default function ManageTeamPage() {
         </div>
       )}
 
-      {/* Add Member Modal */}
       {showAddMemberModal && (
         <AddMemberModal
           teamId={id}
@@ -152,7 +157,6 @@ export default function ManageTeamPage() {
         />
       )}
 
-      {/* Invite Worker Modal */}
       {showInviteModal && (
         <InviteWorkerModal
           teamId={id}
@@ -238,7 +242,7 @@ export default function ManageTeamPage() {
               {team?.name}
             </h1>
             <p className="text-gray-500 max-w-2xl leading-relaxed">
-              {team?.description || "No description provided for this team."}
+              {team?.description || "No description provided."}
             </p>
           </>
         )}
@@ -271,12 +275,41 @@ export default function ManageTeamPage() {
           </div>
 
           <div className="space-y-3">
-            {/* Logic for rendering existing members would go here */}
-            <div className="p-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 text-center">
-              <p className="text-sm text-gray-400 italic">
-                No members currently assigned to this team.
-              </p>
-            </div>
+            {team?.members && team.members.length > 0 ? (
+              team.members.map((member) => (
+                <div
+                  key={member.user_id}
+                  className="flex items-center justify-between p-4 bg-gray-50/50 rounded-2xl group border border-transparent hover:border-blue-100 transition-all"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
+                      <UserIcon size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">
+                        {member.first_name} {member.last_name}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">
+                        {member.role}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => removeMemberMutation.mutate(member.user_id)}
+                    className="p-2 text-gray-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-all"
+                    title="Remove member"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))
+            ) : (
+              <div className="p-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 text-center">
+                <p className="text-sm text-gray-400 italic">
+                  No members currently assigned.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -296,13 +329,10 @@ export default function ManageTeamPage() {
               </Button>
             </div>
           </div>
-
-          <div className="space-y-3">
-            <div className="p-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 text-center">
-              <p className="text-sm text-gray-400 italic">
-                No patients assigned to this team workspace.
-              </p>
-            </div>
+          <div className="p-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 text-center">
+            <p className="text-sm text-gray-400 italic">
+              No patients assigned to this workspace.
+            </p>
           </div>
         </div>
       </div>
