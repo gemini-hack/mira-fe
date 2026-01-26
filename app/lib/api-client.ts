@@ -23,7 +23,7 @@ export class ApiError<T = unknown> extends Error {
 
 /* -------------------- Response handler -------------------- */
 async function handleResponse<T>(response: Response): Promise<T> {
-  let data: any = null;
+  let data: unknown = null;
   const contentType = response.headers.get("content-type");
 
   try {
@@ -49,8 +49,8 @@ async function handleResponse<T>(response: Response): Promise<T> {
     throw new ApiError(response.status, errorMessage, data);
   }
 
-  // CRITICAL FIX: If success but data is null, return empty object to prevent UI crashes
-  // This prevents the "Cannot read properties of null (reading 'data')" error
+  // CRITICAL FIX: If success but data is null, return empty object as T
+  // to prevent UI crashes. We use type assertion to satisfy the generic T.
   return (data === null ? {} : data) as T;
 }
 
@@ -76,7 +76,10 @@ export async function refreshAccessToken(): Promise<string> {
       throw new Error(`Refresh failed with status: ${response.status}`);
     }
 
-    const result = await response.json();
+    const result = (await response.json()) as {
+      data?: { access_token?: string };
+      access_token?: string;
+    };
 
     // Check both common nesting patterns: result.data.access_token or result.access_token
     const newToken = result?.data?.access_token || result?.access_token;
