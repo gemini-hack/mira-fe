@@ -21,11 +21,11 @@
   --input: 214.3 31.8% 91.4%;
   --ring: 222.2 84% 4.9%;
   --radius: 0.5rem;
-  --bio-lime: 74 100% 66%;
+  --bio-blue: 199 89% 48%;
 }
 
 @theme {
-  --color-bio-lime: #d9ff50;
+  --color-bio-blue: #38bdf8;
 }
 
 body {
