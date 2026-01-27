@@ -92,13 +92,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.name}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all ${
-                  isActive
-                    ? "bg-[#1A237E] text-white shadow-lg shadow-blue-900/20"
-                    : "text-[#6B7280] hover:bg-gray-50 hover:text-[#1A237E]"
-                }`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all ${isActive
+                    ? "bg-gray-50 text-[#1A237E] shadow-lg shadow-[#1A237E]/20"
+                    : "text-gray-500 hover:bg-gray-50"
+                  }`}
               >
-                <span className={isActive ? "text-white" : "text-[#9CA3AF]"}>
+                <span>
                   {item.icon}
                 </span>
                 <span className="text-sm">{item.name}</span>

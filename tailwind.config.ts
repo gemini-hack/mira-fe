@@ -10,13 +10,13 @@ const config: Config = {
     extend: {
       colors: {
         bio: {
-          50: "#f7fee7",
-          100: "#ecfccb",
-          300: "#bef264",
-          400: "#a3e635",
-          500: "#84cc16",
-          900: "#1a2e05",
-          lime: "#D9FF50", // Custom neon lime
+          50: "#f0f9ff",
+          100: "#e0f2fe",
+          300: "#7dd3fc",
+          400: "#38bdf8",
+          500: "#0ea5e9",
+          900: "#0c4a6e",
+          blue: "#38bdf8", // Custom neon sky blue
         },
       },
       animation: {
