@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Mail, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/auth/auth-layout";
 import Button from "@/components/ui/button";
 import { authApi } from "@/app/lib/api/auth";

@@ -3,15 +3,7 @@
 import React, { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ShieldCheck,
-  AlertCircle,
-  ArrowLeft,
-  Loader2,
-  Eye,
-  EyeOff,
-  Lock,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";

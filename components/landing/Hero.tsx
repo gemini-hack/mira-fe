@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 20 },
