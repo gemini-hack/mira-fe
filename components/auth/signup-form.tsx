@@ -3,7 +3,16 @@
 import { useState, FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserPlus, AlertCircle, Eye, EyeOff } from "lucide-react";
+import {
+  User,
+  Mail,
+  Lock,
+  Phone,
+  Building2,
+  Eye,
+  EyeOff,
+  AlertCircle,
+} from "lucide-react";
 
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
@@ -57,7 +66,7 @@ export default function SignupForm() {
       newErrors.owner_password = "Password must be at least 8 characters";
     }
 
-    if (formData.owner_password !== confirmPassword) {
+    if (confirmPassword && formData.owner_password !== confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
@@ -98,129 +107,124 @@ export default function SignupForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="bg-white p-10 rounded-4xl shadow-2xl max-w-xl w-full animate-in fade-in zoom-in duration-500 relative">
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-blue-50 text-[#1A237E] rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <UserPlus size={32} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Create your Mira account
-          </h1>
-          <p className="text-sm text-gray-500">
-            Join our platform to streamline your care coordination.
-          </p>
+    <div className="w-full flex flex-col scale-90 md:scale-100 origin-top">
+      <div className="text-center md:text-left mb-4">
+        <h1 className="text-3xl font-bold text-neutral-900 mb-1 tracking-tight">
+          Create an account.
+        </h1>
+        <p className="text-neutral-500 text-sm">
+          Join the intelligent healthcare platform.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <AuthInput
+            label="First Name"
+            placeholder="John"
+            value={formData.owner_first_name}
+            onChange={handleChange("owner_first_name")}
+            error={errors.owner_first_name}
+            icon={<User size={16} />}
+          />
+          <AuthInput
+            label="Last Name"
+            placeholder="Doe"
+            value={formData.owner_last_name}
+            onChange={handleChange("owner_last_name")}
+            error={errors.owner_last_name}
+            icon={<User size={16} />}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <AuthInput
-              label="Organization Name"
-              placeholder="Acme Health"
-              value={formData.organization_name}
-              onChange={handleChange("organization_name")}
-              error={errors.organization_name}
-            />
-            <AuthInput
-              label="Organization Type"
-              placeholder="Hospital / NGO"
-              value={formData.organization_type}
-              onChange={handleChange("organization_type")}
-              error={errors.organization_type}
-            />
-          </div>
+        <AuthInput
+          label="Work Email"
+          type="email"
+          placeholder="eg. name@organization.com"
+          value={formData.owner_email}
+          onChange={handleChange("owner_email")}
+          error={errors.owner_email}
+          icon={<Mail size={16} />}
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <AuthInput
-              label="First Name"
-              placeholder="John"
-              value={formData.owner_first_name}
-              onChange={handleChange("owner_first_name")}
-              error={errors.owner_first_name}
-            />
-            <AuthInput
-              label="Last Name"
-              placeholder="Doe"
-              value={formData.owner_last_name}
-              onChange={handleChange("owner_last_name")}
-              error={errors.owner_last_name}
-            />
-          </div>
-
+        <div className="grid grid-cols-2 gap-4">
           <AuthInput
-            label="Work Email"
-            type="email"
-            placeholder="name@organization.com"
-            value={formData.owner_email}
-            onChange={handleChange("owner_email")}
-            error={errors.owner_email}
+            label="Organization"
+            placeholder="Acme Health"
+            value={formData.organization_name}
+            onChange={handleChange("organization_name")}
+            error={errors.organization_name}
+            icon={<Building2 size={16} />}
           />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="relative">
-              <AuthInput
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={formData.owner_password}
-                onChange={handleChange("owner_password")}
-                error={errors.owner_password}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-11.5 text-gray-400 hover:text-gray-600"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-            <AuthInput
-              label="Confirm Password"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={errors.confirmPassword}
-            />
-          </div>
-
           <AuthInput
-            label="Phone Number"
+            label="Phone"
             type="tel"
             placeholder="+234..."
             value={formData.phone}
             onChange={handleChange("phone")}
             error={errors.phone}
+            icon={<Phone size={16} />}
           />
+        </div>
 
-          {apiError && (
-            <div className="flex items-center gap-2 p-4 bg-red-50 rounded-2xl text-red-500 text-sm font-medium animate-in slide-in-from-top-2">
-              <AlertCircle size={16} />
-              <p>{apiError}</p>
-            </div>
-          )}
-
-          <div className="pt-2">
-            <Button
-              type="submit"
-              className="w-full py-4 text-lg"
-              isLoading={isLoading}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="relative">
+            <AuthInput
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              value={formData.owner_password}
+              onChange={handleChange("owner_password")}
+              error={errors.owner_password}
+              icon={<Lock size={16} />}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900"
             >
-              Create Account
-            </Button>
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
-        </form>
+          <AuthInput
+            label="Confirm"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            error={errors.confirmPassword}
+            icon={<Lock size={16} />}
+          />
+        </div>
 
-        <p className="text-center text-sm text-gray-400 mt-10 font-medium">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="text-[#1A237E] font-bold hover:underline"
+        {apiError && (
+          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-[10px] font-bold uppercase tracking-tight border border-red-100 italic">
+            <AlertCircle size={14} />
+            <p>{apiError}</p>
+          </div>
+        )}
+
+        <div className="pt-2">
+          <Button
+            type="submit"
+            className="w-full bg-neutral-900 text-white rounded-full py-4 text-sm font-bold hover:bg-neutral-800 shadow-xl shadow-neutral-900/10"
+            isLoading={isLoading}
+            size="lg"
           >
-            Sign In
-          </Link>
-        </p>
-      </div>
+            Sign Up
+          </Button>
+        </div>
+      </form>
+
+      <p className="text-center text-sm text-neutral-500 mt-6">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="text-neutral-900 font-bold hover:underline"
+        >
+          Log In
+        </Link>
+      </p>
     </div>
   );
 }
