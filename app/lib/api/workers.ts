@@ -89,8 +89,12 @@ export const workersApi = {
    */
   updateWorkerStatus: async (
     workerId: string,
-    status: "active" | "inactive"
+    isActive: boolean // Change type to boolean
   ) => {
-    return await apiClient.patch(`/workers/${workerId}/status`, { status });
+    // The API doc shows is_active is a query parameter (path?is_active=true)
+    return await apiClient.patch(
+      `/workers/${workerId}/status?is_active=${isActive}`,
+      {}
+    );
   },
 };

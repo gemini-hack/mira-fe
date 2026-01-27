@@ -1,17 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Stethoscope, ChevronRight, Save, AlertCircle } from "lucide-react";
+import React, { useState, useRef } from "react";
+import {
+  X,
+  Stethoscope,
+  ChevronRight,
+  Save,
+  Loader2,
+  UploadCloud,
+} from "lucide-react";
 import {
   patientsApi,
   CreatePatientDTO,
   HivProfile,
   HypertensionProfile,
   DiabetesProfile,
+  Patient,
 } from "@/app/lib/api/patients";
 import Button from "@/components/ui/button";
 import AuthInput from "@/components/auth/auth-input";
 import { toast } from "sonner";
+
+/* -------------------- Type Definitions -------------------- */
 
 interface AddPatientModalProps {
   onClose: () => void;
@@ -28,14 +38,20 @@ interface ApiErrorResponse {
   message?: string;
 }
 
+// Local types for form state to avoid "any"
+type FormState = Partial<CreatePatientDTO>;
+type SetFormState = React.Dispatch<React.SetStateAction<FormState>>;
+
 export default function AddPatientModal({
   onClose,
   onSuccess,
 }: AddPatientModalProps) {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isIngesting, setIsIngesting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [formData, setFormData] = useState<Partial<CreatePatientDTO>>({
+  const [formData, setFormData] = useState<FormState>({
     first_name: "",
     last_name: "",
     date_of_birth: "",
@@ -50,7 +66,6 @@ export default function AddPatientModal({
     primary_physician_id: "",
   });
 
-  // Condition-specific profiles
   const [hivProfile, setHivProfile] = useState<Partial<HivProfile>>({});
   const [hypertensionProfile, setHypertensionProfile] = useState<
     Partial<HypertensionProfile>
@@ -65,14 +80,60 @@ export default function AddPatientModal({
     target_fasting_glucose: 100,
   });
 
+  /* -------------------- AI Ingestion Logic -------------------- */
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsIngesting(true);
+    const toastId = toast.loading("Gemini is extracting patient data...");
+
+    try {
+      const extractedData: Patient = await patientsApi.ingestDocument(file);
+
+      setFormData((prev) => ({
+        ...prev,
+        first_name: extractedData.first_name || "",
+        last_name: extractedData.last_name || "",
+        date_of_birth: extractedData.date_of_birth?.split("T")[0] || "",
+        gender: extractedData.gender || "male",
+        email: extractedData.email || "",
+        address: extractedData.address || "",
+        phone: extractedData.phone || "",
+        primary_condition:
+          extractedData.primary_condition?.toLowerCase() || "none",
+      }));
+
+      if (extractedData.hiv_profile) setHivProfile(extractedData.hiv_profile);
+      if (extractedData.hypertension_profile)
+        setHypertensionProfile(extractedData.hypertension_profile);
+      if (extractedData.diabetes_profile)
+        setDiabetesProfile(extractedData.diabetes_profile);
+
+      toast.success("Data extracted! Please verify and complete the details.", {
+        id: toastId,
+      });
+      setStep(2);
+    } catch (error) {
+      console.error("Ingestion Error:", error);
+      toast.error("Failed to extract data. Please enter details manually.", {
+        id: toastId,
+      });
+    } finally {
+      setIsIngesting(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  /* -------------------- Navigation Logic -------------------- */
+
   const nextStep = () => setStep((s) => s + 1);
   const prevStep = () => setStep((s) => s - 1);
 
   const getTotalSteps = () => {
     const condition = formData.primary_condition?.toLowerCase();
-    return condition === "hiv" ||
-      condition === "hypertension" ||
-      condition === "diabetes"
+    return ["hiv", "hypertension", "diabetes"].includes(condition || "")
       ? 4
       : 3;
   };
@@ -91,58 +152,40 @@ export default function AddPatientModal({
     setIsSubmitting(true);
     try {
       const submissionData: CreatePatientDTO = {
-        ...formData,
         first_name: formData.first_name!,
         last_name: formData.last_name!,
         date_of_birth: formData.date_of_birth!,
-        gender: formData.gender!,
+        gender: formData.gender || "male",
         phone: formData.phone || "",
         email: formData.email || "",
         address: formData.address || "Not specified",
         primary_condition: formData.primary_condition || "none",
+        monitoring_frequency: formData.monitoring_frequency || "weekly",
+        preferred_contact_method: formData.preferred_contact_method || "sms",
+        patient_uid: formData.patient_uid || "",
       };
 
-      // Remove empty IDs
-      if (
-        !submissionData.primary_physician_id ||
-        submissionData.primary_physician_id.trim() === ""
-      ) {
-        delete submissionData.primary_physician_id;
+      if (formData.primary_physician_id?.trim()) {
+        submissionData.primary_physician_id = formData.primary_physician_id;
       }
 
-      // Attach condition-specific profiles
       const condition = formData.primary_condition?.toLowerCase();
-
-      if (condition === "hiv" && Object.keys(hivProfile).length > 0) {
-        submissionData.hiv_profile = hivProfile;
-      }
-
-      if (
-        condition === "hypertension" &&
-        Object.keys(hypertensionProfile).length > 0
-      ) {
+      if (condition === "hiv") submissionData.hiv_profile = hivProfile;
+      if (condition === "hypertension")
         submissionData.hypertension_profile = hypertensionProfile;
-      }
-
-      if (condition === "diabetes" && Object.keys(diabetesProfile).length > 0) {
+      if (condition === "diabetes")
         submissionData.diabetes_profile = diabetesProfile;
-      }
 
       await patientsApi.createPatient(submissionData);
-
       toast.success("Patient registered successfully");
       onSuccess();
       onClose();
     } catch (error) {
-      console.error("Registration Error:", error);
-
       const apiError = error as ApiErrorResponse;
       const errorMsg =
         apiError.response?.data?.detail?.[0]?.msg ||
-        apiError.response?.data?.message ||
         apiError.message ||
         "Failed to create patient";
-
       toast.error(errorMsg);
     } finally {
       setIsSubmitting(false);
@@ -173,25 +216,74 @@ export default function AddPatientModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
-          {step === 1 && renderBasicInfo(formData, setFormData)}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div className="p-6 bg-indigo-50/50 border-2 border-dashed border-indigo-200 rounded-4xl text-center space-y-3 transition-all hover:bg-indigo-50 hover:border-indigo-300">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm text-indigo-600">
+                  {isIngesting ? (
+                    <Loader2 className="animate-spin" size={24} />
+                  ) : (
+                    <UploadCloud size={24} />
+                  )}
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-indigo-900">
+                    Scan Medical Document
+                  </h4>
+                  <p className="text-xs text-indigo-700/70 mt-1 leading-relaxed">
+                    Upload a chart, lab result, or PDF. <br />
+                    Gemini will extract clinical details automatically.
+                  </p>
+                </div>
+                <input
+                  type="file"
+                  className="hidden"
+                  ref={fileInputRef}
+                  accept="image/*,.pdf"
+                  onChange={handleFileUpload}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isIngesting}
+                  className="bg-white border-indigo-200 text-indigo-600"
+                >
+                  {isIngesting ? "Extracting..." : "Upload & Auto-fill"}
+                </Button>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-gray-100" />
+                </div>
+                <div className="relative flex justify-center text-[10px] uppercase font-bold text-gray-400 tracking-widest bg-white px-4">
+                  Or manual entry
+                </div>
+              </div>
+
+              {renderBasicInfo(formData, setFormData)}
+            </div>
+          )}
+
           {step === 2 && renderMedicalSelection(formData, setFormData)}
-          {step === 3 &&
-            condition !== "hiv" &&
-            condition !== "hypertension" &&
-            condition !== "diabetes" &&
-            renderContactPreferences(formData, setFormData)}
-          {step === 3 &&
-            condition === "hiv" &&
-            renderHivProfile(hivProfile, setHivProfile)}
-          {step === 3 &&
-            condition === "hypertension" &&
-            renderHypertensionProfile(
-              hypertensionProfile,
-              setHypertensionProfile
-            )}
-          {step === 3 &&
-            condition === "diabetes" &&
-            renderDiabetesProfile(diabetesProfile, setDiabetesProfile)}
+
+          {step === 3 && (
+            <>
+              {condition === "hiv" &&
+                renderHivProfile(hivProfile, setHivProfile)}
+              {condition === "hypertension" &&
+                renderHypertensionProfile(
+                  hypertensionProfile,
+                  setHypertensionProfile
+                )}
+              {condition === "diabetes" &&
+                renderDiabetesProfile(diabetesProfile, setDiabetesProfile)}
+              {!["hiv", "hypertension", "diabetes"].includes(condition || "") &&
+                renderContactPreferences(formData, setFormData)}
+            </>
+          )}
+
           {step === 4 && renderContactPreferences(formData, setFormData)}
         </div>
 
@@ -208,7 +300,7 @@ export default function AddPatientModal({
             <Button
               onClick={handleSubmit}
               isLoading={isSubmitting}
-              className="px-10 bg-green-600 hover:bg-green-700 border-none text-white"
+              className="px-10 bg-green-600 text-white border-none"
             >
               <Save size={18} className="mr-2" /> Complete Registration
             </Button>
@@ -219,48 +311,30 @@ export default function AddPatientModal({
   );
 }
 
-/* -------------------- Helper Functions -------------------- */
+/* -------------------- Helper & Render Functions -------------------- */
 
 function getStepTitle(step: number, condition?: string): string {
   if (step === 1) return "Identity & Personal Details";
   if (step === 2) return "Clinical Focus";
-
-  const needsProfile =
-    condition === "hiv" ||
-    condition === "hypertension" ||
-    condition === "diabetes";
-
-  if (step === 3 && needsProfile) {
-    if (condition === "hiv") return "HIV Profile";
-    if (condition === "hypertension") return "Hypertension Profile";
-    if (condition === "diabetes") return "Diabetes Profile";
-  }
-
-  if (step === 3 && !needsProfile) return "Contact & Coordination";
-  if (step === 4) return "Contact & Coordination";
-
-  return "";
+  const needsProfile = ["hiv", "hypertension", "diabetes"].includes(
+    condition || ""
+  );
+  if (step === 3 && needsProfile) return `${condition?.toUpperCase()} Profile`;
+  return "Contact & Coordination";
 }
 
-/* -------------------- Render Functions -------------------- */
-
-function renderBasicInfo(
-  data: Partial<CreatePatientDTO>,
-  setData: React.Dispatch<React.SetStateAction<Partial<CreatePatientDTO>>>
-) {
+function renderBasicInfo(data: FormState, setData: SetFormState) {
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
           label="First Name"
-          placeholder="John"
           value={data.first_name || ""}
           onChange={(e) => setData({ ...data, first_name: e.target.value })}
           required
         />
         <AuthInput
           label="Last Name"
-          placeholder="Doe"
           value={data.last_name || ""}
           onChange={(e) => setData({ ...data, last_name: e.target.value })}
           required
@@ -279,12 +353,12 @@ function renderBasicInfo(
             Gender
           </label>
           <select
-            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-[#1A237E]"
+            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
             value={data.gender || "male"}
             onChange={(e) =>
               setData({
                 ...data,
-                gender: e.target.value as "male" | "female" | "other",
+                gender: e.target.value as CreatePatientDTO["gender"],
               })
             }
           >
@@ -295,15 +369,12 @@ function renderBasicInfo(
         </div>
       </div>
       <AuthInput
-        label="Email Address"
-        type="email"
-        placeholder="patient@example.com"
+        label="Email"
         value={data.email || ""}
         onChange={(e) => setData({ ...data, email: e.target.value })}
       />
       <AuthInput
-        label="Residential Address"
-        placeholder="123 Medical Way, City"
+        label="Address"
         value={data.address || ""}
         onChange={(e) => setData({ ...data, address: e.target.value })}
       />
@@ -311,10 +382,7 @@ function renderBasicInfo(
   );
 }
 
-function renderMedicalSelection(
-  data: Partial<CreatePatientDTO>,
-  setData: React.Dispatch<React.SetStateAction<Partial<CreatePatientDTO>>>
-) {
+function renderMedicalSelection(data: FormState, setData: SetFormState) {
   const conditions = ["HIV", "Hypertension", "Diabetes", "Asthma", "None"];
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
@@ -343,11 +411,8 @@ function renderMedicalSelection(
             Condition-Specific Tracking
           </h4>
           <p className="text-xs text-blue-700/70 mt-1 leading-relaxed">
-            {data.primary_condition === "hiv" ||
-            data.primary_condition === "hypertension" ||
-            data.primary_condition === "diabetes"
-              ? `You'll be able to provide ${data.primary_condition.toUpperCase()} clinical details in the next step.`
-              : "Selecting HIV, Hypertension, or Diabetes will allow you to provide detailed clinical information."}
+            Selecting HIV, Hypertension, or Diabetes will allow you to provide
+            detailed clinical information.
           </p>
         </div>
       </div>
@@ -361,13 +426,6 @@ function renderHivProfile(
 ) {
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-      <div className="p-4 bg-red-50 rounded-2xl border border-red-100 flex items-start gap-3">
-        <AlertCircle className="text-red-600 shrink-0" size={18} />
-        <p className="text-xs text-red-700">
-          All fields are optional. Complete clinical data can be added later.
-        </p>
-      </div>
-
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
           label="Date of Diagnosis"
@@ -386,12 +444,10 @@ function renderHivProfile(
           }
         />
       </div>
-
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
-          label="Baseline Viral Load"
+          label="Viral Load"
           type="number"
-          placeholder="copies/mL"
           value={profile.baseline_viral_load?.toString() || ""}
           onChange={(e) =>
             setProfile({
@@ -401,9 +457,8 @@ function renderHivProfile(
           }
         />
         <AuthInput
-          label="Baseline CD4 Count"
+          label="CD4 Count"
           type="number"
-          placeholder="cells/μL"
           value={profile.baseline_cd4_count?.toString() || ""}
           onChange={(e) =>
             setProfile({
@@ -413,35 +468,13 @@ function renderHivProfile(
           }
         />
       </div>
-
       <AuthInput
-        label="Current ART Regimen"
-        placeholder="e.g., TDF/3TC/DTG"
+        label="Current Regimen"
         value={profile.current_art_regimen || ""}
         onChange={(e) =>
           setProfile({ ...profile, current_art_regimen: e.target.value })
         }
       />
-
-      <div className="grid grid-cols-2 gap-4">
-        <AuthInput
-          label="Last Refill Date"
-          type="date"
-          value={profile.last_refill_date || ""}
-          onChange={(e) =>
-            setProfile({ ...profile, last_refill_date: e.target.value })
-          }
-        />
-        <AuthInput
-          label="Refill Duration (Months)"
-          type="number"
-          placeholder="e.g., 3"
-          value={profile.refill_months?.toString() || ""}
-          onChange={(e) =>
-            setProfile({ ...profile, refill_months: Number(e.target.value) })
-          }
-        />
-      </div>
     </div>
   );
 }
@@ -452,27 +485,10 @@ function renderHypertensionProfile(
 ) {
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-      <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100 flex items-start gap-3">
-        <AlertCircle className="text-blue-600 shrink-0" size={18} />
-        <p className="text-xs text-blue-700">
-          All fields are optional. Complete clinical data can be added later.
-        </p>
-      </div>
-
-      <AuthInput
-        label="Date of Diagnosis"
-        type="date"
-        value={profile.date_of_diagnosis || ""}
-        onChange={(e) =>
-          setProfile({ ...profile, date_of_diagnosis: e.target.value })
-        }
-      />
-
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
           label="Baseline Systolic"
           type="number"
-          placeholder="mmHg"
           value={profile.baseline_systolic?.toString() || ""}
           onChange={(e) =>
             setProfile({
@@ -484,7 +500,6 @@ function renderHypertensionProfile(
         <AuthInput
           label="Baseline Diastolic"
           type="number"
-          placeholder="mmHg"
           value={profile.baseline_diastolic?.toString() || ""}
           onChange={(e) =>
             setProfile({
@@ -494,12 +509,10 @@ function renderHypertensionProfile(
           }
         />
       </div>
-
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
           label="Target Systolic"
           type="number"
-          placeholder="130"
           value={profile.target_systolic?.toString() || ""}
           onChange={(e) =>
             setProfile({ ...profile, target_systolic: Number(e.target.value) })
@@ -508,57 +521,11 @@ function renderHypertensionProfile(
         <AuthInput
           label="Target Diastolic"
           type="number"
-          placeholder="80"
           value={profile.target_diastolic?.toString() || ""}
           onChange={(e) =>
             setProfile({ ...profile, target_diastolic: Number(e.target.value) })
           }
         />
-      </div>
-
-      <AuthInput
-        label="Current Medication"
-        placeholder="e.g., Amlodipine 5mg"
-        value={profile.current_medication || ""}
-        onChange={(e) =>
-          setProfile({ ...profile, current_medication: e.target.value })
-        }
-      />
-
-      <div className="space-y-2">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={profile.has_diabetes || false}
-            onChange={(e) =>
-              setProfile({ ...profile, has_diabetes: e.target.checked })
-            }
-            className="w-4 h-4 rounded"
-          />
-          <span className="text-sm text-gray-700">Has Diabetes</span>
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={profile.has_kidney_disease || false}
-            onChange={(e) =>
-              setProfile({ ...profile, has_kidney_disease: e.target.checked })
-            }
-            className="w-4 h-4 rounded"
-          />
-          <span className="text-sm text-gray-700">Has Kidney Disease</span>
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={profile.has_heart_disease || false}
-            onChange={(e) =>
-              setProfile({ ...profile, has_heart_disease: e.target.checked })
-            }
-            className="w-4 h-4 rounded"
-          />
-          <span className="text-sm text-gray-700">Has Heart Disease</span>
-        </label>
       </div>
     </div>
   );
@@ -570,47 +537,11 @@ function renderDiabetesProfile(
 ) {
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-      <div className="p-4 bg-purple-50 rounded-2xl border border-purple-100 flex items-start gap-3">
-        <AlertCircle className="text-purple-600 shrink-0" size={18} />
-        <p className="text-xs text-purple-700">
-          All fields are optional. Complete clinical data can be added later.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <AuthInput
-          label="Date of Diagnosis"
-          type="date"
-          value={profile.date_of_diagnosis || ""}
-          onChange={(e) =>
-            setProfile({ ...profile, date_of_diagnosis: e.target.value })
-          }
-        />
-        <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
-            Diabetes Type
-          </label>
-          <select
-            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
-            value={profile.diabetes_type || ""}
-            onChange={(e) =>
-              setProfile({ ...profile, diabetes_type: e.target.value })
-            }
-          >
-            <option value="">Select Type</option>
-            <option value="type1">Type 1</option>
-            <option value="type2">Type 2</option>
-            <option value="gestational">Gestational</option>
-          </select>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 gap-4">
         <AuthInput
           label="Baseline HbA1c (%)"
           type="number"
           step="0.1"
-          placeholder="e.g., 8.5"
           value={profile.baseline_hba1c?.toString() || ""}
           onChange={(e) =>
             setProfile({ ...profile, baseline_hba1c: Number(e.target.value) })
@@ -620,44 +551,14 @@ function renderDiabetesProfile(
           label="Target HbA1c (%)"
           type="number"
           step="0.1"
-          placeholder="7.0"
           value={profile.target_hba1c?.toString() || ""}
           onChange={(e) =>
             setProfile({ ...profile, target_hba1c: Number(e.target.value) })
           }
         />
       </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <AuthInput
-          label="Baseline Fasting Glucose"
-          type="number"
-          placeholder="mg/dL"
-          value={profile.baseline_fasting_glucose?.toString() || ""}
-          onChange={(e) =>
-            setProfile({
-              ...profile,
-              baseline_fasting_glucose: Number(e.target.value),
-            })
-          }
-        />
-        <AuthInput
-          label="Target Fasting Glucose"
-          type="number"
-          placeholder="100"
-          value={profile.target_fasting_glucose?.toString() || ""}
-          onChange={(e) =>
-            setProfile({
-              ...profile,
-              target_fasting_glucose: Number(e.target.value),
-            })
-          }
-        />
-      </div>
-
       <AuthInput
         label="Current Treatment"
-        placeholder="e.g., Metformin 1000mg"
         value={profile.current_treatment || ""}
         onChange={(e) =>
           setProfile({ ...profile, current_treatment: e.target.value })
@@ -667,15 +568,11 @@ function renderDiabetesProfile(
   );
 }
 
-function renderContactPreferences(
-  data: Partial<CreatePatientDTO>,
-  setData: React.Dispatch<React.SetStateAction<Partial<CreatePatientDTO>>>
-) {
+function renderContactPreferences(data: FormState, setData: SetFormState) {
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
       <AuthInput
         label="Phone Number"
-        placeholder="+234..."
         value={data.phone || ""}
         onChange={(e) => setData({ ...data, phone: e.target.value })}
       />
@@ -688,7 +585,11 @@ function renderContactPreferences(
             className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
             value={data.preferred_contact_method || "sms"}
             onChange={(e) =>
-              setData({ ...data, preferred_contact_method: e.target.value })
+              setData({
+                ...data,
+                preferred_contact_method: e.target
+                  .value as CreatePatientDTO["preferred_contact_method"],
+              })
             }
           >
             <option value="sms">SMS</option>
@@ -698,13 +599,17 @@ function renderContactPreferences(
         </div>
         <div className="space-y-1.5">
           <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
-            Monitoring Frequency
+            Frequency
           </label>
           <select
             className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
             value={data.monitoring_frequency || "weekly"}
             onChange={(e) =>
-              setData({ ...data, monitoring_frequency: e.target.value })
+              setData({
+                ...data,
+                monitoring_frequency: e.target
+                  .value as CreatePatientDTO["monitoring_frequency"],
+              })
             }
           >
             <option value="daily">Daily</option>
@@ -715,7 +620,6 @@ function renderContactPreferences(
       </div>
       <AuthInput
         label="Patient UID (Optional)"
-        placeholder="HOSP-12345"
         value={data.patient_uid || ""}
         onChange={(e) => setData({ ...data, patient_uid: e.target.value })}
       />
