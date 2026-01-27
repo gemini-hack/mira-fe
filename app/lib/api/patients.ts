@@ -143,7 +143,9 @@ export const patientsApi = {
       phone: data.phone || "",
       email:
         data.email ||
-        `${data.first_name?.toLowerCase()}${Math.floor(Math.random() * 1000)}@hospital.com`,
+        `${data.first_name?.toLowerCase()}${Math.floor(
+          Math.random() * 1000
+        )}@hospital.com`,
       address: data.address || "No Address Provided",
       primary_condition: data.primary_condition,
       secondary_conditions: data.secondary_conditions || [],
@@ -204,24 +206,27 @@ export const patientsApi = {
     return apiClient.delete(`/patients/${patientId}`);
   },
 
-  /**
-   * Added the missing Batch Upload functionality
-   */
   batchUploadCsv: async (file: File): Promise<{ message: string }> => {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", file); // Ensure "file" matches the key in your Backend code
 
-    // Using apiClient.post with the special header handling for FormData
-    return apiClient.post<{ message: string }>(
+    return apiClient.postFormData<{ message: string }>(
       "/patients/batch-upload",
-      formData,
-      {
-        headers: {
-          // Most fetch wrappers (like your apiClient likely) need Content-Type
-          // to be undefined for FormData so the browser can set the boundary.
-          "Content-Type": "multipart/form-data",
-        },
-      }
+      formData
+    );
+  },
+
+  /**
+   * Ingest Medical Document
+   * Uploads a photo/PDF to be processed by AI (Gemini) to extract patient data.
+   */
+  ingestDocument: async (file: File): Promise<Patient> => {
+    const formData = new FormData();
+    formData.append("file", file); // Ensure "file" matches the key your backend expects
+
+    return apiClient.postFormData<Patient>(
+      "/patients/ingest/document",
+      formData
     );
   },
 };
