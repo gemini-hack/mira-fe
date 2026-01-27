@@ -30,7 +30,7 @@ export default function Pricing() {
       >
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-bio-lime/30 bg-bio-lime/10 px-3 py-1.5 text-xs font-medium text-bio-lime mb-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-bio-blue/30 bg-bio-blue/10 px-3 py-1.5 text-xs font-medium text-bio-blue mb-4">
               Pricing Plans
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl text-white tracking-tighter font-semibold">
@@ -66,11 +66,11 @@ export default function Pricing() {
             </div>
             <ul className="mt-8 space-y-4 text-sm text-neutral-400">
               <li className="flex items-center gap-3">
-                <Check className="text-bio-lime" size={18} />
+                <Check className="text-bio-blue" size={18} />
                 <span>Basic analytics</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-lime" size={18} />
+                <Check className="text-bio-blue" size={18} />
                 <span>Up to 5 patients</span>
               </li>
               <li className="flex items-center gap-3 opacity-50">
@@ -96,7 +96,7 @@ export default function Pricing() {
               className="absolute inset-0 rounded-2xl pointer-events-none z-[-1]"
               style={{
                 background:
-                  "linear-gradient(45deg, rgba(217, 255, 80, 0.2), rgba(217, 255, 80, 0.05), rgba(217, 255, 80, 0.2))",
+                  "linear-gradient(45deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.05), rgba(56, 189, 248, 0.2))",
                 backgroundSize: "200% 200%",
                 margin: "-1px",
                 animation: "steam 20s linear infinite",
@@ -106,7 +106,7 @@ export default function Pricing() {
               className="absolute inset-0 rounded-2xl pointer-events-none z-[-2] blur-xl opacity-20"
               style={{
                 background:
-                  "linear-gradient(45deg, rgba(217, 255, 80, 0.5), transparent)",
+                  "linear-gradient(45deg, rgba(56, 189, 248, 0.5), transparent)",
                 backgroundSize: "200% 200%",
                 margin: "-2px",
                 animation: "steam 20s linear infinite",
@@ -114,8 +114,8 @@ export default function Pricing() {
             />
 
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bio-lime bg-neutral-900 border border-bio-lime/30 rounded-full px-3 py-1 shadow-lg">
-                <span className="h-1.5 w-1.5 rounded-full bg-bio-lime animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bio-blue bg-neutral-900 border border-bio-blue/30 rounded-full px-3 py-1 shadow-lg">
+                <span className="h-1.5 w-1.5 rounded-full bg-bio-blue animate-pulse" />
                 Most popular
               </span>
             </div>
@@ -135,21 +135,21 @@ export default function Pricing() {
               </div>
               <ul className="mt-8 space-y-4 text-sm text-neutral-300">
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-lime" size={18} />
+                  <Check className="text-bio-blue" size={18} />
                   <span>Unlimited patients</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-lime" size={18} />
+                  <Check className="text-bio-blue" size={18} />
                   <span>Custom Integrations</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-lime" size={18} />
+                  <Check className="text-bio-blue" size={18} />
                   <span>Advanced analytics</span>
                 </li>
               </ul>
               <a
                 href="#"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-bio-lime hover:bg-bio-400 text-neutral-900 h-12 text-sm font-semibold transition-colors shadow-lg shadow-bio-lime/20"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-bio-blue hover:bg-bio-400 text-neutral-900 h-12 text-sm font-semibold transition-colors shadow-lg shadow-bio-blue/20"
               >
                 Start Pro trial
               </a>
@@ -172,15 +172,15 @@ export default function Pricing() {
             </div>
             <ul className="mt-8 space-y-4 text-sm text-neutral-400">
               <li className="flex items-center gap-3">
-                <Check className="text-bio-lime" size={18} />
+                <Check className="text-bio-blue" size={18} />
                 <span>Everything in Pro</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-lime" size={18} />
+                <Check className="text-bio-blue" size={18} />
                 <span>Dedicated support</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-lime" size={18} />
+                <Check className="text-bio-blue" size={18} />
                 <span>On-premise deployment</span>
               </li>
             </ul>

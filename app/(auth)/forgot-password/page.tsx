@@ -76,7 +76,7 @@ export default function ForgotPasswordPage() {
             </h2>
             <p className="text-neutral-500 text-sm mb-8 leading-relaxed">
               We&apos;ve sent password reset instructions to{" "}
-              <span className="font-semibold text-neutral-900 underline decoration-bio-lime underline-offset-4">
+              <span className="font-semibold text-neutral-900 underline decoration-bio-blue underline-offset-4">
                 {email}
               </span>
               .

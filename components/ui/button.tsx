@@ -34,7 +34,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         "bg-transparent border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus:ring-neutral-200",
       brand:
-        "bg-bio-lime text-neutral-900 hover:bg-[hsl(74,100%,60%)] focus:ring-bio-lime shadow-lg shadow-bio-lime/20",
+        "bg-bio-blue text-neutral-900 hover:bg-[hsl(199,89%,60%)] focus:ring-bio-blue shadow-lg shadow-bio-blue/20",
     };
 
     const sizes = {
