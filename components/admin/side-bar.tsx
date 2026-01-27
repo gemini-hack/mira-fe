@@ -10,7 +10,8 @@ import {
   LogOut,
   X,
   Database,
-  Calendar, // Added for Appointments
+  Calendar,
+  Settings,
 } from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
     href: "/admin/upload-data",
     icon: UploadCloud,
   },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 interface SideBarProps {

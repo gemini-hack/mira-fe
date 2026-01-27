@@ -212,6 +212,20 @@ export const apiClient = {
     return handleResponse<T>(response);
   },
 
+  postFormData: async <T>(
+    endpoint: string,
+    formData: FormData,
+    options?: RequestInit
+  ): Promise<T> => {
+    const response = await authorizedFetch(endpoint, {
+      method: "POST",
+      // IMPORTANT: No 'Content-Type' header here
+      body: formData,
+      ...options,
+    });
+    return handleResponse<T>(response);
+  },
+
   delete: async <T>(endpoint: string, options?: RequestInit): Promise<T> => {
     const response = await authorizedFetch(endpoint, {
       method: "DELETE",
