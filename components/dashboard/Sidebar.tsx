@@ -63,7 +63,7 @@ export default function Sidebar({ isOpen, onClose, items }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group",
                     isActive
-                      ? "bg-bio-lime text-neutral-900 font-medium shadow-lg shadow-bio-lime/20"
+                      ? "bg-bio-blue text-neutral-900 font-medium shadow-lg shadow-bio-blue/20"
                       : "hover:bg-white/5 hover:text-white"
                   )}
                 >

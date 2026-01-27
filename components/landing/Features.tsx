@@ -52,7 +52,7 @@ export default function Features() {
           className="md:col-span-6 lg:col-span-8 bg-neutral-900 rounded-[32px] p-8 md:p-12 relative overflow-hidden group"
         >
           <div className="relative z-10 max-w-md">
-            <div className="w-12 h-12 rounded-full bg-neutral-800 flex items-center justify-center mb-6 text-bio-lime border border-neutral-700">
+            <div className="w-12 h-12 rounded-full bg-neutral-800 flex items-center justify-center mb-6 text-bio-blue border border-neutral-700">
               <Activity size={24} />
             </div>
             <h3 className="text-2xl font-semibold text-white mb-4 tracking-tight">
@@ -66,7 +66,7 @@ export default function Features() {
           </div>
           {/* Visual Decoration */}
           <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Activity size={200} className="text-bio-lime" />
+            <Activity size={200} className="text-bio-blue" />
           </div>
         </motion.div>
 
@@ -97,7 +97,7 @@ export default function Features() {
                 <div className="h-2 w-1/2 bg-neutral-200 rounded" />
               </div>
               <div className="flex gap-2 items-center">
-                <CheckCircle2 size={16} className="text-bio-lime" />
+                <CheckCircle2 size={16} className="text-bio-blue" />
                 <div className="h-2 w-3/4 bg-neutral-200 rounded" />
               </div>
             </div>
@@ -149,7 +149,7 @@ export default function Features() {
               silos.
             </p>
             <div className="mt-6 flex justify-center">
-              <button className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-xs font-semibold flex items-center gap-2 group-hover:bg-bio-lime group-hover:text-neutral-900 transition-colors">
+              <button className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-xs font-semibold flex items-center gap-2 group-hover:bg-bio-blue group-hover:text-neutral-900 transition-colors">
                 View Integrations
               </button>
             </div>
@@ -162,7 +162,7 @@ export default function Features() {
           className="md:col-span-12 lg:col-span-4 bg-gradient-to-br from-neutral-100 to-white border border-neutral-200 rounded-[32px] p-8 relative overflow-hidden"
         >
           <div className="relative z-10">
-            <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center mb-6 text-bio-lime">
+            <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center mb-6 text-bio-blue">
               <CheckCircle2 size={24} />
             </div>
             <h3 className="text-xl font-semibold text-neutral-900 mb-2 tracking-tight">

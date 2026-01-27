@@ -37,7 +37,7 @@ export default function Hero() {
   return (
     <header className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
       <div className="absolute inset-0 bg-grid z-0 pointer-events-none h-full w-full" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-bio-lime/20 blur-[120px] rounded-full z-0 pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-bio-blue/20 blur-[120px] rounded-full z-0 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
         <motion.div
@@ -50,8 +50,8 @@ export default function Hero() {
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-200 shadow-sm mb-8 mx-auto"
           >
             <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bio-lime opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(74,100%,50%)]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bio-blue opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(199,89%,48%)]" />
             </span>
             <span className="text-xs font-medium text-neutral-600 uppercase tracking-wide">
               AI-Powered Care Coordination
@@ -66,7 +66,7 @@ export default function Hero() {
             <span className="relative inline-block">
               Care Smarter
               <svg
-                className="absolute w-full h-3 bottom-0 left-0 text-bio-lime -z-10"
+                className="absolute w-full h-3 bottom-0 left-0 text-bio-blue -z-10"
                 viewBox="0 0 100 10"
                 preserveAspectRatio="none"
               >
@@ -137,7 +137,7 @@ export default function Hero() {
             {/* Sidebar */}
             <div className="w-64 bg-neutral-900 text-neutral-400 p-4 hidden md:flex flex-col gap-1">
               <div className="mb-8 px-2 flex items-center gap-2 text-white font-semibold tracking-tighter">
-                <div className="w-6 h-6 bg-bio-lime rounded-md" />
+                <div className="w-6 h-6 bg-bio-blue rounded-md" />
                 mira.ai
               </div>
 
@@ -287,7 +287,7 @@ export default function Hero() {
           style={{ animationDelay: "1s" }}
         >
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-1.5 bg-green-100 rounded-lg text-green-600">
+            <div className="p-1.5 bg-sky-100 rounded-lg text-sky-600">
               <TrendingUp size={16} />
             </div>
             <div>
@@ -307,7 +307,7 @@ export default function Hero() {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
               <CheckCircle2
-                className="text-bio-lime fill-neutral-900"
+                className="text-bio-blue fill-neutral-900"
                 size={24}
               />
             </div>

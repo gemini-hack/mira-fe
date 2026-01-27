@@ -9,7 +9,7 @@ import Footer from "@/components/landing/Footer";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 font-sans antialiased overflow-x-hidden selection:bg-bio-lime selection:text-neutral-950">
+    <div className="min-h-screen bg-neutral-50 text-neutral-900 font-sans antialiased overflow-x-hidden selection:bg-bio-blue selection:text-neutral-950">
       <Navbar />
       <Hero />
       <TrustedBy />
