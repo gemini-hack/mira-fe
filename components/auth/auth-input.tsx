@@ -1,35 +1,42 @@
-// components/auth/auth-input.tsx
 "use client";
-import { InputHTMLAttributes, forwardRef } from "react";
+import React, { forwardRef } from "react";
+import { cn } from "@/lib/utils";
 
-interface AuthInputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface AuthInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
+  icon?: React.ReactNode;
 }
 
 const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
-  ({ label, error, className = "", ...props }, ref) => {
+  ({ label, error, icon, className, ...props }, ref) => {
     return (
       <div className="w-full">
-        <label className="block text-sm font-medium text-text-secondary mb-2">
+        <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2 ml-1">
           {label}
         </label>
-        <input
-          ref={ref}
-          className={`
-            w-full px-4 py-3 rounded-lg border 
-            text-text-primary placeholder:text-gray-400
-            focus:outline-none transition-colors duration-200
-            ${
-              error
-                ? "border-red-500 focus:border-red-600"
-                : "border-gray-300 focus:border-primary"
-            }
-            ${className}
-          `}
-          {...props}
-        />
-        {error && <p className="mt-1.5 text-sm text-red-500">{error}</p>}
+        <div className="relative group">
+          {icon && (
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 group-focus-within:text-neutral-900 transition-colors pointer-events-none">
+              {icon}
+            </div>
+          )}
+          <input
+            ref={ref}
+            className={cn(
+              "w-full px-4 py-2 rounded-lg border bg-gray-50/50 text-neutral-900 placeholder:text-neutral-300 focus:outline-none transition-all duration-200 border-neutral-200/60 focus:bg-white focus:border-neutral-900 focus:shadow-sm hover:border-neutral-300",
+              icon && "pl-11",
+              error && "border-red-500 focus:border-red-600 bg-red-50/50",
+              className
+            )}
+            {...props}
+          />
+        </div>
+        {error && (
+          <p className="mt-1.5 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-tight">
+            {error}
+          </p>
+        )}
       </div>
     );
   }

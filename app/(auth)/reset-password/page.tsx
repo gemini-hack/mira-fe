@@ -10,10 +10,12 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Lock,
 } from "lucide-react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
+import AuthLayout from "@/components/auth/auth-layout";
 import { authApi, ResetPasswordRequest } from "@/app/lib/api/auth";
 import { ApiError } from "@/app/lib/api-client";
 
@@ -83,119 +85,120 @@ function ResetPasswordFormContent() {
   /* -------------------- Error View (No Token) -------------------- */
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white p-10 rounded-4xl shadow-2xl max-w-md w-full text-center animate-in fade-in zoom-in duration-500">
-          <AlertCircle className="mx-auto text-red-500 mb-4" size={48} />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Invalid Link
-          </h1>
-          <p className="text-gray-500 mb-8">
-            This password reset link is invalid or has expired. Please request a
-            new one.
-          </p>
-          <Button
-            onClick={() => router.push("/forgot-password")}
-            className="w-full"
-          >
-            Request New Link
-          </Button>
+      <div className="w-full text-center md:text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto md:mx-0 mb-6 border border-red-100 italic">
+          <AlertCircle size={32} />
         </div>
+        <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
+          Invalid Link
+        </h1>
+        <p className="text-neutral-500 text-sm mb-12">
+          This password reset link is invalid or has expired. Please request a
+          new one.
+        </p>
+        <Button
+          onClick={() => router.push("/forgot-password")}
+          className="w-full"
+          size="lg"
+        >
+          Request New Link
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white p-10 rounded-4xl shadow-2xl max-w-md w-full animate-in fade-in zoom-in duration-500 relative">
+    <div className="w-full relative">
+      <div className="mb-10 text-center md:text-left">
         <Link
           href="/login"
-          className="absolute top-6 left-6 text-gray-400 hover:text-[#1A237E] transition-colors flex items-center gap-1 text-sm font-medium"
+          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors mb-8"
         >
           <ArrowLeft size={16} /> Cancel
         </Link>
 
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-blue-50 text-[#1A237E] rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <ShieldCheck size={32} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            New Password
-          </h1>
-          <p className="text-sm text-gray-500">
-            Please enter and confirm your new secure password below.
-          </p>
+        <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
+          New Password
+        </h1>
+        <p className="text-neutral-500 text-sm">
+          Please enter and confirm your new secure password below.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="relative">
+          <AuthInput
+            label="New Password"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••••••"
+            value={formData.password}
+            onChange={(e) => {
+              setFormData({ ...formData, password: e.target.value });
+              if (errors.password) setErrors({ ...errors, password: "" });
+            }}
+            icon={<Lock size={18} />}
+            error={errors.password}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900 transition-colors"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="relative">
-            <AuthInput
-              label="New Password"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={(e) => {
-                setFormData({ ...formData, password: e.target.value });
-                if (errors.password) setErrors({ ...errors, password: "" });
-              }}
-              error={errors.password}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-11.5 text-gray-400 hover:text-gray-600"
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+        <AuthInput
+          label="Confirm Password"
+          type={showPassword ? "text" : "password"}
+          placeholder="••••••••••••"
+          value={formData.confirmPassword}
+          onChange={(e) => {
+            setFormData({ ...formData, confirmPassword: e.target.value });
+            if (errors.confirmPassword)
+              setErrors({ ...errors, confirmPassword: "" });
+          }}
+          icon={<Lock size={18} />}
+          error={errors.confirmPassword}
+        />
+
+        {(errors.general || resetPasswordMutation.isError) && (
+          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-[10px] font-bold uppercase tracking-tight border border-red-100 italic">
+            <AlertCircle size={16} />
+            <p>{errors.general || resetPasswordMutation.error?.message}</p>
           </div>
+        )}
 
-          <AuthInput
-            label="Confirm New Password"
-            type={showPassword ? "text" : "password"}
-            placeholder="••••••••"
-            value={formData.confirmPassword}
-            onChange={(e) => {
-              setFormData({ ...formData, confirmPassword: e.target.value });
-              if (errors.confirmPassword)
-                setErrors({ ...errors, confirmPassword: "" });
-            }}
-            error={errors.confirmPassword}
-          />
-
-          {(errors.general || resetPasswordMutation.isError) && (
-            <div className="flex items-center gap-2 p-4 bg-red-50 rounded-2xl text-red-500 text-sm font-medium animate-in slide-in-from-top-2">
-              <AlertCircle size={16} />
-              <p>{errors.general || resetPasswordMutation.error?.message}</p>
-            </div>
-          )}
-
-          <div className="pt-2">
-            <Button
-              type="submit"
-              className="w-full py-4 text-lg"
-              isLoading={resetPasswordMutation.isPending}
-            >
-              Update Password
-            </Button>
-          </div>
-        </form>
-      </div>
+        <div className="pt-2">
+          <Button
+            type="submit"
+            className="w-full"
+            size="lg"
+            isLoading={resetPasswordMutation.isPending}
+          >
+            Update Password
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }
 
 export default function ResetPasswordForm() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-          <Loader2 className="animate-spin text-[#1A237E] mb-4" size={40} />
-          <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-            Loading Reset Form...
-          </p>
-        </div>
-      }
-    >
-      <ResetPasswordFormContent />
-    </Suspense>
+    <AuthLayout>
+      <Suspense
+        fallback={
+          <div className="flex flex-col items-center md:items-start gap-4 animate-pulse">
+            <div className="w-16 h-16 bg-neutral-100 rounded-2xl"></div>
+            <p className="text-neutral-400 text-[10px] font-bold uppercase tracking-widest">
+              Loading Reset Form...
+            </p>
+          </div>
+        }
+      >
+        <ResetPasswordFormContent />
+      </Suspense>
+    </AuthLayout>
   );
 }

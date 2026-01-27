@@ -2,7 +2,14 @@
 
 import { useState, FormEvent, ChangeEvent, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { LogIn, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
 import Link from "next/link";
 import AuthInput from "./auth-input";
 import Button from "../ui/button";
@@ -12,7 +19,6 @@ function SignInFormContent() {
   const loginMutation = useLogin();
   const searchParams = useSearchParams();
 
-  // Check if user just successfully reset their password
   const isResetSuccess = searchParams.get("reset") === "success";
 
   const [formData, setFormData] = useState({
@@ -51,100 +57,102 @@ function SignInFormContent() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white p-10 rounded-4xl shadow-2xl max-w-md w-full animate-in fade-in zoom-in duration-500 relative">
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-blue-50 text-[#1A237E] rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <LogIn size={32} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Welcome Back
-          </h1>
-          <p className="text-sm text-gray-500">
-            Please enter your credentials to access your dashboard.
-          </p>
+    <div className="w-full flex flex-col">
+      <div className="text-center md:text-left mb-10">
+        <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
+          Login to your account!
+        </h1>
+        <p className="text-neutral-500 text-sm">
+          Enter your registered email address and password to login!
+        </p>
+      </div>
+
+      {isResetSuccess && (
+        <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 rounded-2xl text-green-700 text-sm font-medium border border-green-100 italic">
+          <CheckCircle2 size={18} />
+          <p>Password updated successfully! You can now log in.</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <AuthInput
+          label="Email"
+          placeholder="eg. name@company.com"
+          value={formData.email}
+          onChange={handleChange("email")}
+          icon={<Mail size={18} />}
+          error={errors.email}
+        />
+
+        <div className="relative">
+          <AuthInput
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••••••"
+            value={formData.password}
+            onChange={handleChange("password")}
+            icon={<Lock size={18} />}
+            error={errors.password}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900 transition-colors"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
 
-        {/* Success Alert for Password Reset */}
-        {isResetSuccess && (
-          <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 rounded-2xl text-green-700 text-sm font-medium border border-green-100 animate-in slide-in-from-top-2">
-            <CheckCircle2 size={18} />
-            <p>Password updated successfully! You can now log in.</p>
+        <div className="flex items-center justify-between text-xs px-1">
+          <label className="flex items-center gap-2 text-neutral-500 font-medium cursor-pointer">
+            <input
+              type="checkbox"
+              className="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-0"
+            />
+            Remember me
+          </label>
+          <Link
+            href="/forgot-password"
+            className="font-bold text-neutral-900 hover:text-neutral-600 transition-colors"
+          >
+            Forgot Password?
+          </Link>
+        </div>
+
+        {loginMutation.isError && (
+          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-xs font-bold uppercase tracking-tight border border-red-100">
+            <AlertCircle size={16} />
+            <p>
+              {(loginMutation.error as Error).message ||
+                "Invalid email or password"}
+            </p>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <AuthInput
-            label="Work Email"
-            placeholder="name@uuth.com"
-            value={formData.email}
-            onChange={handleChange("email")}
-            error={errors.email}
-          />
-
-          <div className="relative">
-            <AuthInput
-              label="Password"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={handleChange("password")}
-              error={errors.password}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-11.5 text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-
-          <div className="flex justify-end -mt-3">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-bold text-[#1A237E] hover:underline"
-            >
-              Forgot Password?
-            </Link>
-          </div>
-
-          {loginMutation.isError && (
-            <div className="flex items-center gap-2 p-4 bg-red-50 rounded-2xl text-red-500 text-sm font-medium animate-in shake duration-300">
-              <AlertCircle size={16} />
-              <p>
-                {(loginMutation.error as Error).message ||
-                  "Invalid email or password"}
-              </p>
-            </div>
-          )}
-
-          <div className="pt-2">
-            <Button
-              type="submit"
-              className="w-full py-4 text-lg"
-              isLoading={loginMutation.isPending}
-            >
-              Sign In
-            </Button>
-          </div>
-        </form>
-
-        <p className="text-center text-sm text-gray-400 mt-10 font-medium">
-          Don’t have an account yet?{" "}
-          <Link
-            href="/signup"
-            className="text-[#1A237E] font-bold hover:underline"
+        <div className="pt-2">
+          <Button
+            type="submit"
+            className="w-full bg-neutral-900 text-white rounded-full py-4 text-sm font-bold hover:bg-neutral-800 shadow-xl shadow-neutral-900/10"
+            isLoading={loginMutation.isPending}
           >
-            Sign Up
-          </Link>
-        </p>
-      </div>
+            Login
+          </Button>
+        </div>
+      </form>
+
+      <p className="text-center text-sm text-neutral-500 mt-8">
+        Don’t have an account?{" "}
+        <Link
+          href="/signup"
+          className="text-neutral-900 font-bold hover:underline"
+        >
+          Sign Up
+        </Link>
+      </p>
     </div>
   );
 }
 
-// Wrapped in Suspense because of useSearchParams
 export default function SignInForm() {
   return (
     <Suspense fallback={null}>

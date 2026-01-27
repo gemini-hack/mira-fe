@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react"; // Added Suspense
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { authApi } from "@/app/lib/api/auth";
+import { Mail, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import AuthLayout from "@/components/auth/auth-layout";
 import Button from "@/components/ui/button";
+import { authApi } from "@/app/lib/api/auth";
 
 type Status = "idle" | "loading" | "success" | "failed";
 
@@ -15,7 +17,7 @@ function VerifyEmailContent() {
 
   const [status, setStatus] = useState<Status>(!token ? "failed" : "idle");
   const [message, setMessage] = useState<string>(
-    !token ? "Invalid verification link." : ""
+    !token ? "Invalid or missing verification link." : ""
   );
 
   useEffect(() => {
@@ -28,11 +30,11 @@ function VerifyEmailContent() {
         const res = await authApi.verifyEmail(token);
         setStatus("success");
         setMessage(res.message || "Email verified successfully!");
-        setTimeout(() => router.push("/login"), 2000);
+        setTimeout(() => router.push("/login"), 3000);
       } catch {
         setStatus("failed");
         setMessage(
-          "Failed to verify your email. Please request a new verification link."
+          "Verification failed. Your link might be expired or invalid."
         );
       }
     };
@@ -41,19 +43,66 @@ function VerifyEmailContent() {
   }, [token, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full text-center p-6 bg-white shadow rounded-lg animate-in fade-in duration-500">
+    <div className="w-full text-center md:text-left">
+      <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
+        Verify Email
+      </h1>
+      <p className="text-neutral-500 text-sm mb-12">
+        Confirming your identity to keep your data secure.
+      </p>
+
+      <div className="flex flex-col items-center md:items-start">
         {status === "loading" && (
-          <p className="text-blue-600">Verifying your email...</p>
+          <div className="flex flex-col items-center md:items-start gap-4 animate-pulse">
+            <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mb-2">
+              <Loader2 size={32} className="animate-spin" />
+            </div>
+            <p className="text-neutral-900 font-bold uppercase tracking-widest text-xs">
+              Verifying your email...
+            </p>
+          </div>
         )}
-        {status === "success" && <p className="text-green-600">{message}</p>}
+
+        {status === "success" && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="w-16 h-16 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center mb-6 border border-green-100">
+              <ShieldCheck size={32} />
+            </div>
+            <h2 className="text-xl font-bold text-neutral-900 mb-2">
+              Success!
+            </h2>
+            <p className="text-neutral-500 text-sm mb-8">{message}</p>
+            <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-widest">
+              Redirecting to login...
+            </p>
+          </div>
+        )}
+
         {status === "failed" && (
-          <>
-            <p className="text-red-600 mb-4">{message}</p>
-            <Button onClick={() => router.push("/resend-verification")}>
-              Resend Verification Email
-            </Button>
-          </>
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 w-full">
+            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-6 border border-red-100">
+              <ShieldAlert size={32} />
+            </div>
+            <h2 className="text-xl font-bold text-neutral-900 mb-2">
+              Verification Failed
+            </h2>
+            <p className="text-neutral-500 text-sm mb-10">{message}</p>
+
+            <div className="flex flex-col gap-4 w-full">
+              <Button
+                onClick={() => router.push("/resend-verification")}
+                size="lg"
+              >
+                Resend Link
+              </Button>
+              <button
+                onClick={() => router.push("/login")}
+                className="text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors"
+              >
+                Back to Login
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -62,14 +111,19 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <p className="text-gray-500">Loading...</p>
-        </div>
-      }
-    >
-      <VerifyEmailContent />
-    </Suspense>
+    <AuthLayout>
+      <Suspense
+        fallback={
+          <div className="flex flex-col items-center md:items-start gap-4">
+            <div className="w-16 h-16 bg-neutral-100 rounded-2xl animate-pulse"></div>
+            <p className="text-neutral-400 text-xs font-bold uppercase tracking-widest">
+              Loading...
+            </p>
+          </div>
+        }
+      >
+        <VerifyEmailContent />
+      </Suspense>
+    </AuthLayout>
   );
 }
