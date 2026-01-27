@@ -3,15 +3,7 @@
 import React, { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ShieldCheck,
-  AlertCircle,
-  ArrowLeft,
-  Loader2,
-  Eye,
-  EyeOff,
-  Lock,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
@@ -190,7 +182,7 @@ export default function ResetPasswordForm() {
       <Suspense
         fallback={
           <div className="flex flex-col items-center md:items-start gap-4 animate-pulse">
-            <div className="w-16 h-16 bg-neutral-100 rounded-2xl"></div>
+            <div className="w-16 h-16 bg-neutral-100 rounded-2xl" />
             <p className="text-neutral-400 text-[10px] font-bold uppercase tracking-widest">
               Loading Reset Form...
             </p>

@@ -101,7 +101,7 @@ export default function Pricing() {
                 margin: "-1px",
                 animation: "steam 20s linear infinite",
               }}
-            ></div>
+            />
             <div
               className="absolute inset-0 rounded-2xl pointer-events-none z-[-2] blur-xl opacity-20"
               style={{
@@ -111,11 +111,11 @@ export default function Pricing() {
                 margin: "-2px",
                 animation: "steam 20s linear infinite",
               }}
-            ></div>
+            />
 
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bio-lime bg-neutral-900 border border-bio-lime/30 rounded-full px-3 py-1 shadow-lg">
-                <span className="h-1.5 w-1.5 rounded-full bg-bio-lime animate-pulse"></span>
+                <span className="h-1.5 w-1.5 rounded-full bg-bio-lime animate-pulse" />
                 Most popular
               </span>
             </div>
