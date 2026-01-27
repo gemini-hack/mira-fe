@@ -36,8 +36,8 @@ const staggerContainer: Variants = {
 export default function Hero() {
   return (
     <header className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-      <div className="absolute inset-0 bg-grid z-0 pointer-events-none h-full w-full"></div>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-bio-lime/20 blur-[120px] rounded-full z-0 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-grid z-0 pointer-events-none h-full w-full" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-bio-lime/20 blur-[120px] rounded-full z-0 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
         <motion.div
@@ -50,8 +50,8 @@ export default function Hero() {
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-200 shadow-sm mb-8 mx-auto"
           >
             <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bio-lime opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(74,100%,50%)]"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bio-lime opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(74,100%,50%)]" />
             </span>
             <span className="text-xs font-medium text-neutral-600 uppercase tracking-wide">
               AI-Powered Care Coordination
@@ -78,7 +78,7 @@ export default function Hero() {
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: 1, delay: 0.5 }}
-                ></motion.path>
+                />
               </svg>
             </span>
             .
@@ -123,9 +123,9 @@ export default function Hero() {
           {/* Browser Window Header */}
           <div className="h-10 bg-neutral-100 border-b border-neutral-200 flex items-center px-4 gap-2">
             <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-red-400"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
-              <div className="w-3 h-3 rounded-full bg-green-400"></div>
+              <div className="w-3 h-3 rounded-full bg-red-400" />
+              <div className="w-3 h-3 rounded-full bg-yellow-400" />
+              <div className="w-3 h-3 rounded-full bg-green-400" />
             </div>
             <div className="ml-4 flex-1 bg-white h-6 rounded-md border border-neutral-200 text-[10px] flex items-center px-2 text-neutral-400">
               mira.ai/dashboard
@@ -137,7 +137,7 @@ export default function Hero() {
             {/* Sidebar */}
             <div className="w-64 bg-neutral-900 text-neutral-400 p-4 hidden md:flex flex-col gap-1">
               <div className="mb-8 px-2 flex items-center gap-2 text-white font-semibold tracking-tighter">
-                <div className="w-6 h-6 bg-bio-lime rounded-md"></div>
+                <div className="w-6 h-6 bg-bio-lime rounded-md" />
                 mira.ai
               </div>
 
@@ -175,15 +175,15 @@ export default function Hero() {
                     Good Morning, Dr. Sarah
                   </h2>
                   <p className="text-sm text-neutral-500">
-                    Here's what needs your attention today.
+                    Here&apos;s what needs your attention today.
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="relative">
                     <Bell size={20} className="text-neutral-500" />
-                    <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-neutral-50"></div>
+                    <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-neutral-50" />
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-neutral-200 border border-neutral-300"></div>
+                  <div className="w-8 h-8 rounded-full bg-neutral-200 border border-neutral-300" />
                 </div>
               </div>
 
@@ -265,13 +265,13 @@ export default function Hero() {
                           review.
                         </p>
                       </div>
-                      <div className="w-2 h-2 rounded-full bg-red-500"></div>
+                      <div className="w-2 h-2 rounded-full bg-red-500" />
                     </div>
                   ))}
                 </div>
 
                 {/* Gradient Overlay to imply more content */}
-                <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent"></div>
+                <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent" />
               </div>
             </div>
           </div>

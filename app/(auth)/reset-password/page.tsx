@@ -182,7 +182,7 @@ export default function ResetPasswordForm() {
       <Suspense
         fallback={
           <div className="flex flex-col items-center md:items-start gap-4 animate-pulse">
-            <div className="w-16 h-16 bg-neutral-100 rounded-2xl"></div>
+            <div className="w-16 h-16 bg-neutral-100 rounded-2xl" />
             <p className="text-neutral-400 text-[10px] font-bold uppercase tracking-widest">
               Loading Reset Form...
             </p>

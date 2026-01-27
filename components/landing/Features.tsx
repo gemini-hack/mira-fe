@@ -89,16 +89,16 @@ export default function Features() {
 
             <div className="mt-auto self-center bg-white p-4 rounded-xl shadow-sm border border-neutral-100 group-hover:scale-105 transition-transform duration-300 w-full">
               <div className="flex gap-2 items-center mb-2">
-                <div className="w-4 h-4 rounded-full border border-neutral-300"></div>
-                <div className="h-2 w-3/4 bg-neutral-200 rounded"></div>
+                <div className="w-4 h-4 rounded-full border border-neutral-300" />
+                <div className="h-2 w-3/4 bg-neutral-200 rounded" />
               </div>
               <div className="flex gap-2 items-center mb-2">
-                <div className="w-4 h-4 rounded-full border border-neutral-300"></div>
-                <div className="h-2 w-1/2 bg-neutral-200 rounded"></div>
+                <div className="w-4 h-4 rounded-full border border-neutral-300" />
+                <div className="h-2 w-1/2 bg-neutral-200 rounded" />
               </div>
               <div className="flex gap-2 items-center">
                 <CheckCircle2 size={16} className="text-bio-lime" />
-                <div className="h-2 w-3/4 bg-neutral-200 rounded"></div>
+                <div className="h-2 w-3/4 bg-neutral-200 rounded" />
               </div>
             </div>
           </div>
@@ -123,11 +123,11 @@ export default function Features() {
 
             {/* Chart Graphic */}
             <div className="flex items-end gap-2 h-24 mt-4 opacity-80">
-              <div className="w-full bg-bio-300 rounded-t h-[30%] group-hover:h-[40%] transition-all duration-500"></div>
-              <div className="w-full bg-bio-300 rounded-t h-[50%] group-hover:h-[60%] transition-all duration-500 delay-75"></div>
-              <div className="w-full bg-bio-400 rounded-t h-[40%] group-hover:h-[50%] transition-all duration-500 delay-100"></div>
-              <div className="w-full bg-bio-500 rounded-t h-[80%] group-hover:h-[90%] transition-all duration-500 delay-150"></div>
-              <div className="w-full bg-bio-400 rounded-t h-[60%] group-hover:h-[70%] transition-all duration-500 delay-200"></div>
+              <div className="w-full bg-bio-300 rounded-t h-[30%] group-hover:h-[40%] transition-all duration-500" />
+              <div className="w-full bg-bio-300 rounded-t h-[50%] group-hover:h-[60%] transition-all duration-500 delay-75" />
+              <div className="w-full bg-bio-400 rounded-t h-[40%] group-hover:h-[50%] transition-all duration-500 delay-100" />
+              <div className="w-full bg-bio-500 rounded-t h-[80%] group-hover:h-[90%] transition-all duration-500 delay-150" />
+              <div className="w-full bg-bio-400 rounded-t h-[60%] group-hover:h-[70%] transition-all duration-500 delay-200" />
             </div>
           </div>
         </motion.div>
