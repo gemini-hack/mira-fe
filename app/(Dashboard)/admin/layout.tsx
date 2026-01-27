@@ -2,8 +2,16 @@
 
 import React, { useState } from "react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import SideBar from "@/components/admin/side-bar";
-import TopBar from "@/components/admin/top-bar";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
+import { LayoutDashboard, Users, UserPlus, FileText } from "lucide-react";
+
+const adminNavItems = [
+  { label: "Overview", href: "/admin", icon: LayoutDashboard },
+  { label: "Manage Team", href: "/admin/manage-team", icon: Users },
+  { label: "Create Team", href: "/admin/create-team", icon: UserPlus },
+  { label: "Patients", href: "/admin/patients", icon: FileText },
+];
 
 export default function AdminLayout({
   children,
@@ -14,20 +22,23 @@ export default function AdminLayout({
 
   return (
     <ProtectedRoute>
-      <div className="flex h-screen bg-[#F8F9FC] overflow-hidden">
-        {/* Pass state and close function to SideBar */}
-        <SideBar
+      <div className="flex h-screen bg-neutral-50 overflow-hidden font-sans">
+        <Sidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          items={adminNavItems}
         />
 
-        {/* Main Content Area: Use lg:ml-64 to only apply margin on desktop */}
         <div className="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">
-          {/* Pass open function to TopBar */}
-          <TopBar onMenuClick={() => setIsSidebarOpen(true)} />
+          <Header
+            onMenuClick={() => setIsSidebarOpen(true)}
+            title="Admin Dashboard"
+            subtitle="Manage your team and patients"
+          />
 
-          {/* Scrollable Page Content */}
-          <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 md:p-8">
+            <div className="max-w-7xl mx-auto">{children}</div>
+          </main>
         </div>
       </div>
     </ProtectedRoute>
