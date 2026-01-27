@@ -2,13 +2,7 @@
 
 import React, { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import {
-  RefreshCw,
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Mail,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";

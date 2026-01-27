@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Mail, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/auth/auth-layout";
 import Button from "@/components/ui/button";
 import { authApi } from "@/app/lib/api/auth";
@@ -115,7 +115,7 @@ export default function VerifyEmailPage() {
       <Suspense
         fallback={
           <div className="flex flex-col items-center md:items-start gap-4">
-            <div className="w-16 h-16 bg-neutral-100 rounded-2xl animate-pulse"></div>
+            <div className="w-16 h-16 bg-neutral-100 rounded-2xl animate-pulse" />
             <p className="text-neutral-400 text-xs font-bold uppercase tracking-widest">
               Loading...
             </p>

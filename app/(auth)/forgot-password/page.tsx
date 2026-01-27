@@ -2,7 +2,7 @@
 
 import React, { useState, FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Mail, KeyRound, AlertCircle, ArrowLeft } from "lucide-react";
+import { Mail, AlertCircle, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
