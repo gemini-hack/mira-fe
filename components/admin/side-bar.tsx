@@ -13,15 +13,21 @@ import {
   Calendar,
   Settings,
   Bot,
+  CalendarRange,
 } from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "AI Agents", href: "/admin/agents", icon: Bot }, // New Item
   { label: "Teams & Workers", href: "/admin/create-team", icon: Users },
   { label: "Manage Patients", href: "/admin/patients", icon: Database },
   { label: "Appointments", href: "/admin/appointments", icon: Calendar },
+  { label: "AI Agents", href: "/admin/agents", icon: Bot },
+  {
+    label: "Schedule & Calendar",
+    href: "/admin/calender",
+    icon: CalendarRange,
+  },
   {
     label: "Upload Hospital Data",
     href: "/admin/upload-data",

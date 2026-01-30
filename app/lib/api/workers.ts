@@ -42,6 +42,19 @@ export interface WorkerInvitation {
   created_at: string;
 }
 
+// Response type for listWorkers endpoint
+export interface WorkersListResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: {
+    workers: Worker[];
+    total: number;
+    skip: number;
+    limit: number;
+  };
+}
+
 export const workersApi = {
   /**
    * POST /api/v1/workers/invite
@@ -54,9 +67,10 @@ export const workersApi = {
   /**
    * GET /api/v1/workers
    * Lists all workers in the organization
+   * Returns the full API response envelope with workers nested inside
    */
-  listWorkers: async () => {
-    return await apiClient.get<Worker[]>("/workers");
+  listWorkers: async (): Promise<WorkersListResponse> => {
+    return await apiClient.get<WorkersListResponse>("/workers");
   },
 
   /**
