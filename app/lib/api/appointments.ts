@@ -25,11 +25,13 @@ export interface PaginatedResponse<T> {
   pages: number;
 }
 
+// Updated to match actual API schema
 export interface CreateAppointmentDTO {
   patient_id: string;
-  worker_id: string;
-  appointment_date: string;
-  reason: string;
+  provider_id: string;
+  scheduled_time: string;
+  appointment_type: string;
+  visit_mode: "in_person" | "telehealth";
   notes?: string;
 }
 
@@ -46,15 +48,20 @@ export const appointmentsApi = {
   },
 
   /** GET /api/v1/appointments */
-  list: async (params?: { worker_id?: string; status?: string }) => {
+  list: async (params?: {
+    worker_id?: string;
+    status?: string;
+  }): Promise<PaginatedResponse<Appointment>> => {
     const searchParams = new URLSearchParams();
     if (params?.worker_id) searchParams.append("worker_id", params.worker_id);
     if (params?.status) searchParams.append("status", params.status);
     const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
 
-    const response = await apiClient.get<ApiResponse<Appointment[]>>(
-      `/appointments${query}`
-    );
+    const response = await apiClient.get<
+      ApiResponse<PaginatedResponse<Appointment>>
+    >(`/appointments${query}`);
+
+    // Return the inner data which is PaginatedResponse<Appointment>
     return response.data;
   },
 

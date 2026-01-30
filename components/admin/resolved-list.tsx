@@ -48,13 +48,16 @@ export default function ResolvedCasesList() {
       {resolvedItems.map((item) => (
         <div
           key={item.id}
-          className="flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-white hover:border-green-200 hover:shadow-sm transition-all group"
+          className="flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-white hover:border-green-200 hover:shadow-sm transition-all group gap-3"
         >
-          <div className="flex items-center gap-4">
+          {/* Left Side: Icon and Info */}
+          <div className="flex items-center gap-4 min-w-0 flex-1">
             <div className="h-10 w-10 rounded-full bg-green-50 flex items-center justify-center text-green-500 shrink-0 group-hover:scale-110 transition-transform">
               <CheckCircle2 size={20} />
             </div>
-            <div className="min-w-0">
+
+            {/* min-w-0 is crucial here to allow the truncate to work within flex-1 */}
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-[#1A237E] truncate">
                 {item.patient_name}
               </p>
@@ -64,11 +67,12 @@ export default function ResolvedCasesList() {
             </div>
           </div>
 
-          <div className="text-right shrink-0">
-            <span className="text-[9px] font-black text-green-700 bg-green-100 px-2 py-1 rounded-md uppercase tracking-tighter">
+          {/* Right Side: Status Badge and Date */}
+          <div className="text-right flex flex-col items-end shrink-0 max-w-25">
+            <span className="inline-block text-[9px] font-black text-green-700 bg-green-100 px-2 py-1 rounded-md uppercase tracking-tighter leading-tight whitespace-normal text-center">
               Completed
             </span>
-            <p className="text-[10px] text-gray-400 mt-2 font-bold">
+            <p className="text-[10px] text-gray-400 mt-2 font-bold whitespace-nowrap">
               {item.scheduled_time
                 ? new Date(item.scheduled_time).toLocaleDateString()
                 : "Recent"}
