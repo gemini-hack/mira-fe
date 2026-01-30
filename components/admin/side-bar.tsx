@@ -12,11 +12,13 @@ import {
   Database,
   Calendar,
   Settings,
+  Bot,
 } from "lucide-react";
 import { useLogout } from "@/app/hooks/use-auth";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "AI Agents", href: "/admin/agents", icon: Bot }, // New Item
   { label: "Teams & Workers", href: "/admin/create-team", icon: Users },
   { label: "Manage Patients", href: "/admin/patients", icon: Database },
   { label: "Appointments", href: "/admin/appointments", icon: Calendar },
@@ -78,10 +80,11 @@ export default function SideBar({ isOpen, onClose }: SideBarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${isActive
-                  ? "bg-gray-50 text-[#1A237E] shadow-lg shadow-[#1A237E]/20"
-                  : "text-gray-500 hover:bg-gray-50"
-                  }`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${
+                  isActive
+                    ? "bg-gray-50 text-[#1A237E] shadow-lg shadow-[#1A237E]/20"
+                    : "text-gray-500 hover:bg-gray-50"
+                }`}
               >
                 <item.icon size={20} />
                 {item.label}

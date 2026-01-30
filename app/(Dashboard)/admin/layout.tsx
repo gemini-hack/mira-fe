@@ -2,16 +2,8 @@
 
 import React, { useState } from "react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import Sidebar from "@/components/dashboard/Sidebar";
+import SideBar from "@/components/admin/side-bar";
 import Header from "@/components/dashboard/Header";
-import { LayoutDashboard, Users, UserPlus, FileText } from "lucide-react";
-
-const adminNavItems = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboard },
-  { label: "Manage Team", href: "/admin/manage-team", icon: Users },
-  { label: "Create Team", href: "/admin/create-team", icon: UserPlus },
-  { label: "Patients", href: "/admin/patients", icon: FileText },
-];
 
 export default function AdminLayout({
   children,
@@ -23,10 +15,10 @@ export default function AdminLayout({
   return (
     <ProtectedRoute>
       <div className="flex h-screen bg-neutral-50 overflow-hidden font-sans">
-        <Sidebar
+        {/* TypeScript is now happy because 'items' is optional in SideBar */}
+        <SideBar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
-          items={adminNavItems}
         />
 
         <div className="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">

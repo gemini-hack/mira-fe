@@ -180,7 +180,9 @@ export default function Hero() {
                     Upcoming Appt
                   </p>
                   <p className="font-semibold text-sm">Review: John Doe</p>
-                  <p className="text-xs text-neutral-400">10:00 AM - 11:00 AM</p>
+                  <p className="text-xs text-neutral-400">
+                    10:00 AM - 11:00 AM
+                  </p>
                 </div>
               </div>
 

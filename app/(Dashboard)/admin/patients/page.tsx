@@ -8,7 +8,7 @@ import Button from "@/components/ui/button";
 import BatchUploadModal from "@/components/patients/batch-upload-modal";
 import AddPatientModal from "@/components/patients/add-patients-modal";
 import PatientDetailModal from "@/components/patients/patient-detail-modal";
-import AssignTeamModal from "@/components/patients/assign-team-modal"; // Import new modal
+import AssignTeamModal from "@/components/patients/assign-team-modal";
 import { toast } from "sonner";
 
 export default function ManagePatientsPage() {
@@ -16,9 +16,11 @@ export default function ManagePatientsPage() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // Modals for selected patients
-  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
-  const [patientToAssign, setPatientToAssign] = useState<Patient | null>(null); // New state
+  // CHANGED: Store only the ID as a string to match the Modal's expectations
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(
+    null
+  );
+  const [patientToAssign, setPatientToAssign] = useState<Patient | null>(null);
 
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
@@ -52,14 +54,14 @@ export default function ManagePatientsPage() {
         />
       )}
 
-      {selectedPatient && (
+      {/* FIXED: Pass patientId instead of patient object */}
+      {selectedPatientId && (
         <PatientDetailModal
-          patient={selectedPatient}
-          onClose={() => setSelectedPatient(null)}
+          patientId={selectedPatientId}
+          onClose={() => setSelectedPatientId(null)}
         />
       )}
 
-      {/* NEW: Assign Team Modal */}
       {patientToAssign && (
         <AssignTeamModal
           patient={patientToAssign}
@@ -67,10 +69,10 @@ export default function ManagePatientsPage() {
         />
       )}
 
-      {/* Header UI ... (same as before) */}
+      {/* Header UI */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Manage Patients</h1>
+          <h1 className="text-3xl font-bold text-[#1A237E]">Manage Patients</h1>
           <p className="text-gray-500">
             View and organize the registry of hospital patients.
           </p>
@@ -79,7 +81,10 @@ export default function ManagePatientsPage() {
           <Button variant="outline" onClick={() => setShowUploadModal(true)}>
             <Upload size={18} className="mr-2" /> Batch Upload
           </Button>
-          <Button onClick={() => setShowAddModal(true)}>
+          <Button
+            onClick={() => setShowAddModal(true)}
+            className="bg-[#1A237E] hover:bg-[#1A237E]/90"
+          >
             <Plus size={18} className="mr-2" /> Add New Patient
           </Button>
         </div>
@@ -104,7 +109,8 @@ export default function ManagePatientsPage() {
                   <tr
                     key={p.id}
                     className="hover:bg-gray-50 transition-colors group cursor-pointer"
-                    onClick={() => setSelectedPatient(p)}
+                    // CHANGED: Set the ID instead of the whole object
+                    onClick={() => setSelectedPatientId(p.id)}
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -141,7 +147,7 @@ export default function ManagePatientsPage() {
                     </td>
                     <td
                       className="px-6 py-4 text-right"
-                      onClick={(e) => e.stopPropagation()} // Stop row click (detail modal)
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <div className="relative inline-block text-left">
                         <button
@@ -158,7 +164,7 @@ export default function ManagePatientsPage() {
                             <button
                               className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                               onClick={() => {
-                                setPatientToAssign(p); // Trigger Assign Modal
+                                setPatientToAssign(p);
                                 setActiveMenu(null);
                               }}
                             >
