@@ -1,4 +1,5 @@
 import { apiClient } from "../api-client";
+import { Patient } from "./patients"; // Assuming Patient interface is exported from patients.ts
 
 /**
  * Interface Definitions
@@ -22,7 +23,6 @@ export interface Team {
   created_at: string;
 }
 
-// Detailed team includes the members list
 export interface TeamDetail extends Team {
   members: TeamMember[];
 }
@@ -43,7 +43,19 @@ export interface TeamDetailResponse {
   status: string;
   status_code: number;
   message: string;
-  data: TeamDetail; // Updated to use TeamDetail
+  data: TeamDetail;
+}
+
+export interface TeamPatientsResponse {
+  status: string;
+  status_code: number;
+  message: string;
+  data: {
+    items: Patient[];
+    total: number;
+    page: number;
+    size: number;
+  };
 }
 
 export interface InvitationResponse {
@@ -84,12 +96,27 @@ export const teamsApi = {
     return response.data.teams;
   },
 
-  // Updated to return TeamDetail (includes members)
   getTeamDetails: async (teamId: string): Promise<TeamDetail> => {
     const response = await apiClient.get<TeamDetailResponse>(
       `/teams/${teamId}`
     );
     return response.data;
+  },
+
+  // --- NEW ENDPOINT: List Team Patients ---
+  listTeamPatients: async (
+    teamId: string,
+    skip: number = 0,
+    limit: number = 50
+  ): Promise<TeamPatientsResponse> => {
+    const query = new URLSearchParams({
+      skip: skip.toString(),
+      limit: limit.toString(),
+    }).toString();
+
+    return await apiClient.get<TeamPatientsResponse>(
+      `/teams/${teamId}/patients?${query}`
+    );
   },
 
   createTeam: async (data: CreateTeamDTO): Promise<TeamDetail> => {

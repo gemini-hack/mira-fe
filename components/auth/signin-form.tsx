@@ -29,6 +29,25 @@ function SignInFormContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  /**
+   * UPDATED: Cleans error messages to remove status codes and colons.
+   * Handles: "401: Invalid email" -> "Invalid email"
+   * Handles: "[401] Invalid email" -> "Invalid email"
+   */
+  const getCleanErrorMessage = () => {
+    if (!loginMutation.error) return "Invalid email or password";
+
+    const msg = (loginMutation.error as Error).message;
+
+    // 1. Remove bracketed codes: [401] message
+    // 2. Remove leading digits followed by colon: 401: message
+    // 3. Trim any leading/trailing whitespace
+    return msg
+      .replace(/^\[.*?\]\s*/, "") // Removes [401]
+      .replace(/^\d+:\s*/, "") // Removes 401:
+      .trim();
+  };
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.email) newErrors.email = "Email is required";
@@ -57,8 +76,8 @@ function SignInFormContent() {
   };
 
   return (
-    <div className="w-full flex flex-col">
-      <div className="text-center md:text-left mb-10">
+    <div className="w-full h-full flex flex-col overflow-y-auto px-1">
+      <div className="shrink-0 text-center md:text-left mb-10">
         <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
           Login to your account!
         </h1>
@@ -68,13 +87,13 @@ function SignInFormContent() {
       </div>
 
       {isResetSuccess && (
-        <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 rounded-2xl text-green-700 text-sm font-medium border border-green-100 italic">
+        <div className="shrink-0 mb-6 flex items-center gap-3 p-4 bg-green-50 rounded-2xl text-green-700 text-sm font-medium border border-green-100 italic">
           <CheckCircle2 size={18} />
           <p>Password updated successfully! You can now log in.</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="shrink-0 space-y-6">
         <AuthInput
           label="Email"
           placeholder="eg. name@company.com"
@@ -122,10 +141,7 @@ function SignInFormContent() {
         {loginMutation.isError && (
           <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-xs font-bold uppercase tracking-tight border border-red-100">
             <AlertCircle size={16} />
-            <p>
-              {(loginMutation.error as Error).message ||
-                "Invalid email or password"}
-            </p>
+            <p>{getCleanErrorMessage()}</p>
           </div>
         )}
 
@@ -140,8 +156,8 @@ function SignInFormContent() {
         </div>
       </form>
 
-      <p className="text-center text-sm text-neutral-500 mt-8">
-        Don’t have an account?{" "}
+      <p className="shrink-0 text-center text-sm text-neutral-500 mt-8 mb-4">
+        Don&apos;t have an account?{" "}
         <Link
           href="/signup"
           className="text-neutral-900 font-bold hover:underline"
