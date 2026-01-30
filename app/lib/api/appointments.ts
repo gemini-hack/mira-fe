@@ -1,16 +1,28 @@
 import { apiClient } from "../api-client";
 import { ApiResponse } from "./workers";
 
+/* -------------------- Types & Interfaces -------------------- */
+
 export interface Appointment {
   id: string;
   patient_id: string;
   patient_name: string;
   worker_id: string;
   worker_name: string;
-  appointment_date: string;
+  appointment_date: string; // Used by existing DTOs
+  scheduled_time?: string; // Matching the 'resolved' schema
   status: "scheduled" | "completed" | "no-show" | "cancelled";
   notes?: string;
   reason?: string;
+  visit_mode?: "in_person" | "telehealth";
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
 }
 
 export interface CreateAppointmentDTO {
@@ -20,6 +32,8 @@ export interface CreateAppointmentDTO {
   reason: string;
   notes?: string;
 }
+
+/* -------------------- Appointments API Service -------------------- */
 
 export const appointmentsApi = {
   /** POST /api/v1/appointments */
@@ -33,7 +47,6 @@ export const appointmentsApi = {
 
   /** GET /api/v1/appointments */
   list: async (params?: { worker_id?: string; status?: string }) => {
-    // Manually building query string to avoid 'params' RequestInit error
     const searchParams = new URLSearchParams();
     if (params?.worker_id) searchParams.append("worker_id", params.worker_id);
     if (params?.status) searchParams.append("status", params.status);
@@ -42,6 +55,24 @@ export const appointmentsApi = {
     const response = await apiClient.get<ApiResponse<Appointment[]>>(
       `/appointments${query}`
     );
+    return response.data;
+  },
+
+  /** * GET /api/v1/appointments/resolved
+   * List resolved (completed) cases with pagination
+   */
+  listResolved: async (params?: { skip?: number; limit?: number }) => {
+    const searchParams = new URLSearchParams();
+    if (params?.skip !== undefined)
+      searchParams.append("skip", params.skip.toString());
+    if (params?.limit !== undefined)
+      searchParams.append("limit", params.limit.toString());
+    const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
+
+    const response = await apiClient.get<
+      ApiResponse<PaginatedResponse<Appointment>>
+    >(`/appointments/resolved${query}`);
+    // Based on your Swagger output, the data is inside response.data
     return response.data;
   },
 
