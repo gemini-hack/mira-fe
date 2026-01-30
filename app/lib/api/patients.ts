@@ -1,8 +1,33 @@
 import { apiClient } from "../api-client";
 
+/* -------------------- Agent Actions Interfaces -------------------- */
+
+export interface AgentAction {
+  id: string;
+  patient_id: string;
+  organization_id: string;
+  action_type: string;
+  status: "pending" | "executed" | "failed" | "cancelled";
+  content: Record<string, unknown>;
+  recipient: string;
+  ai_reasoning: string;
+  confidence_score: number;
+  triggered_by_reading_id?: string;
+  triggered_by_alert_id?: string;
+  scheduled_at: string;
+  executed_at?: string;
+  created_at: string;
+  decision_trace: Record<string, unknown>;
+}
+
+export interface AgentActionsQueryParams {
+  skip?: number;
+  limit?: number;
+}
+
 /* -------------------- Sub-Profile Interfaces -------------------- */
 
-export interface HivProfile {
+export interface HivProfile extends Record<string, unknown> {
   date_of_diagnosis: string;
   art_start_date: string;
   baseline_viral_load: number;
@@ -17,7 +42,7 @@ export interface HivProfile {
   last_viral_load_result: number;
 }
 
-export interface HypertensionProfile {
+export interface HypertensionProfile extends Record<string, unknown> {
   date_of_diagnosis: string;
   baseline_systolic: number;
   baseline_diastolic: number;
@@ -32,7 +57,7 @@ export interface HypertensionProfile {
   next_checkup_date: string;
 }
 
-export interface DiabetesProfile {
+export interface DiabetesProfile extends Record<string, unknown> {
   date_of_diagnosis: string;
   diabetes_type: string;
   baseline_hba1c: number;
@@ -116,6 +141,14 @@ export interface PatientsListResponse {
   };
 }
 
+/* -------------------- API Response Wrapper Interface -------------------- */
+interface ApiResponse<T> {
+  status: string;
+  status_code: number;
+  message: string;
+  data: T;
+}
+
 /* -------------------- Helper Functions -------------------- */
 
 function cleanProfileData<T extends Record<string, unknown>>(
@@ -192,7 +225,11 @@ export const patientsApi = {
   },
 
   getPatient: async (patientId: string): Promise<Patient> => {
-    return apiClient.get<Patient>(`/patients/${patientId}`);
+    const response = await apiClient.get<ApiResponse<Patient>>(
+      `/patients/${patientId}`
+    );
+    // Extract the data field from the API response
+    return response.data;
   },
 
   updatePatient: async (
@@ -208,7 +245,7 @@ export const patientsApi = {
 
   batchUploadCsv: async (file: File): Promise<{ message: string }> => {
     const formData = new FormData();
-    formData.append("file", file); // Ensure "file" matches the key in your Backend code
+    formData.append("file", file);
 
     return apiClient.postFormData<{ message: string }>(
       "/patients/batch-upload",
@@ -216,17 +253,31 @@ export const patientsApi = {
     );
   },
 
-  /**
-   * Ingest Medical Document
-   * Uploads a photo/PDF to be processed by AI (Gemini) to extract patient data.
-   */
   ingestDocument: async (file: File): Promise<Patient> => {
     const formData = new FormData();
-    formData.append("file", file); // Ensure "file" matches the key your backend expects
+    formData.append("file", file);
 
     return apiClient.postFormData<Patient>(
       "/patients/ingest/document",
       formData
+    );
+  },
+
+  /**
+   * Get Agent Actions for a specific patient
+   * GET /api/v1/patients/{patient_id}/agent-actions
+   */
+  getPatientAgentActions: async (
+    patientId: string,
+    params: AgentActionsQueryParams = { skip: 0, limit: 50 }
+  ): Promise<AgentAction[]> => {
+    const query = new URLSearchParams({
+      skip: (params.skip || 0).toString(),
+      limit: (params.limit || 50).toString(),
+    }).toString();
+
+    return apiClient.get<AgentAction[]>(
+      `/patients/${patientId}/agent-actions?${query}`
     );
   },
 };
