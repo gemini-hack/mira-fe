@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Play,
@@ -18,29 +18,39 @@ export default function AgentsPage() {
   const queryClient = useQueryClient();
   const [isTriggering, setIsTriggering] = useState(false);
 
-  // 1. Fetch Active Alerts
+  /* ---------------- 1. HELPERS ---------------- */
+
+  // Determine time of day for the dynamic button text
+  const timeOfDay = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "MORNING";
+    if (hour < 17) return "AFTERNOON";
+    return "EVENING";
+  }, []);
+
+  /* ---------------- 2. DATA FETCHING ---------------- */
+
   const { data: alerts, isLoading: loadingAlerts } = useQuery({
     queryKey: ["agent-alerts"],
     queryFn: () => agentsApi.getAlerts({ limit: 10 }),
-    refetchInterval: 30000, // Auto refresh every 30s
+    refetchInterval: 30000,
   });
 
-  // 2. Fetch Recent Actions
   const { data: actions, isLoading: loadingActions } = useQuery({
     queryKey: ["agent-actions"],
     queryFn: () => agentsApi.getActions({ limit: 10 }),
   });
 
-  // 3. Trigger Analysis Mutation
+  /* ---------------- 3. MUTATIONS ---------------- */
+
   const triggerMutation = useMutation({
     mutationFn: () => agentsApi.triggerRounds(),
     onSuccess: (cycleId) => {
       toast.success(`Analysis Cycle Started: ${cycleId.substring(0, 8)}`);
       setIsTriggering(false);
-      // In a real app, you would initialize the SSE stream here using cycleId
     },
     onError: () => {
-      toast.error("Failed to trigger morning rounds");
+      toast.error(`Failed to trigger ${timeOfDay.toLowerCase()} rounds`);
       setIsTriggering(false);
     },
   });
@@ -66,14 +76,14 @@ export default function AgentsPage() {
         <button
           onClick={handleTriggerRounds}
           disabled={isTriggering}
-          className="flex items-center justify-center gap-3 bg-[#1A237E] hover:bg-blue-800 text-white px-8 py-4 rounded-2xl font-black transition-all shadow-lg shadow-blue-900/20 disabled:opacity-70"
+          className="flex items-center justify-center gap-3 bg-[#1A237E] hover:bg-blue-800 text-white px-8 py-4 rounded-2xl font-black transition-all shadow-lg shadow-blue-900/20 disabled:opacity-70 min-w-70"
         >
           {isTriggering ? (
             <Loader2 className="animate-spin" />
           ) : (
             <Play fill="currentColor" size={18} />
           )}
-          TRIGGER MORNING ROUNDS
+          TRIGGER {timeOfDay} ROUNDS
         </button>
       </div>
 

@@ -2,7 +2,12 @@
 
 import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { appointmentsApi } from "@/app/lib/api/appointments";
+// Import the actual interfaces from your API file to prevent mismatches
+import {
+  appointmentsApi,
+  type Appointment,
+  type PaginatedResponse,
+} from "@/app/lib/api/appointments";
 import {
   Calendar,
   Clock,
@@ -21,28 +26,14 @@ export default function WorkerAppointmentsPage({
 }) {
   const queryClient = useQueryClient();
 
-  type AppointmentStatus = "scheduled" | "completed" | "no-show" | string;
+  // 1. Use the imported PaginatedResponse<Appointment> type
+  const { data, isLoading } = useQuery<PaginatedResponse<Appointment>>({
+    queryKey: ["appointments", "worker", workerId],
+    queryFn: () => appointmentsApi.list({ worker_id: workerId }),
+  });
 
-  interface Appointment {
-    id: string;
-    patient_name: string;
-    appointment_date: string;
-    patient_id: string;
-    reason?: string;
-    status: AppointmentStatus;
-  }
-
-  const { data, isLoading } = useQuery<Appointment[] | { data: Appointment[] }>(
-    {
-      queryKey: ["appointments", "worker", workerId],
-      queryFn: () => appointmentsApi.list({ worker_id: workerId }),
-    }
-  );
-
-  // normalize response so `appointments` is always an array
-  const appointments: Appointment[] = Array.isArray(data)
-    ? data
-    : (data?.data ?? []);
+  // 2. Extract items based on the API schema (which uses .items)
+  const appointments: Appointment[] = data?.items ?? [];
 
   const statusMutation = useMutation({
     mutationFn: ({
@@ -78,7 +69,7 @@ export default function WorkerAppointmentsPage({
           <p className="text-gray-500">Manage your patient visits for today</p>
         </div>
         <div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl text-sm font-medium">
-          {appointments.length || 0} Appointments
+          {appointments.length} Appointments
         </div>
       </div>
 
@@ -98,11 +89,11 @@ export default function WorkerAppointmentsPage({
                 <div className="h-12 w-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 shrink-0">
                   <Calendar size={24} />
                 </div>
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-lg text-gray-900 truncate">
                     {app.patient_name}
                   </h3>
-                  <div className="flex flex-wrap gap-4 mt-1 text-sm text-gray-500">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-sm text-gray-500">
                     <span className="flex items-center gap-1.5">
                       <Clock size={14} />{" "}
                       {new Date(app.appointment_date).toLocaleTimeString([], {
@@ -111,18 +102,18 @@ export default function WorkerAppointmentsPage({
                       })}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <MapPin size={14} /> Patient UID: {app.patient_id}
+                      <MapPin size={14} /> ID: {app.patient_id}
                     </span>
                   </div>
                   {app.reason && (
-                    <p className="mt-2 text-sm text-gray-600 italic">
+                    <p className="mt-2 text-sm text-gray-600 italic line-clamp-2">
                       &quot;{app.reason}&quot;
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 shrink-0 ml-4">
                 {app.status === "scheduled" ? (
                   <div className="flex gap-2">
                     <Button
@@ -150,10 +141,10 @@ export default function WorkerAppointmentsPage({
                   </div>
                 ) : (
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold uppercase self-end ${
+                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase self-end ${
                       app.status === "completed"
                         ? "bg-green-50 text-green-600"
-                        : "bg-gray-100 text-gray-500"
+                        : "bg-gray-100 text-gray-400"
                     }`}
                   >
                     {app.status}
