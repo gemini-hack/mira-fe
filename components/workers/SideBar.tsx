@@ -3,14 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  ListTodo,
-  CheckSquare,
-  LogOut,
-  X,
-  Calendar,
-} from "lucide-react";
+import { LayoutDashboard, ListTodo, LogOut, X } from "lucide-react";
 import { useAuthStore } from "@/app/stores/auth-store";
 
 interface SidebarProps {
@@ -29,19 +22,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: <LayoutDashboard size={20} />,
     },
     {
-      name: "Appointments",
-      href: "/workers/appointments",
-      icon: <Calendar size={20} />,
-    },
-    {
       name: "Daily Care Queue",
       href: "/workers/queue",
       icon: <ListTodo size={20} />,
-    },
-    {
-      name: "Resolved",
-      href: "/workers/resolved",
-      icon: <CheckSquare size={20} />,
     },
   ];
 

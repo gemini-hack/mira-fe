@@ -21,10 +21,28 @@ export default function WorkerAppointmentsPage({
 }) {
   const queryClient = useQueryClient();
 
-  const { data: appointments, isLoading } = useQuery({
-    queryKey: ["appointments", "worker", workerId],
-    queryFn: () => appointmentsApi.list({ worker_id: workerId }),
-  });
+  type AppointmentStatus = "scheduled" | "completed" | "no-show" | string;
+
+  interface Appointment {
+    id: string;
+    patient_name: string;
+    appointment_date: string;
+    patient_id: string;
+    reason?: string;
+    status: AppointmentStatus;
+  }
+
+  const { data, isLoading } = useQuery<Appointment[] | { data: Appointment[] }>(
+    {
+      queryKey: ["appointments", "worker", workerId],
+      queryFn: () => appointmentsApi.list({ worker_id: workerId }),
+    }
+  );
+
+  // normalize response so `appointments` is always an array
+  const appointments: Appointment[] = Array.isArray(data)
+    ? data
+    : (data?.data ?? []);
 
   const statusMutation = useMutation({
     mutationFn: ({
@@ -60,18 +78,18 @@ export default function WorkerAppointmentsPage({
           <p className="text-gray-500">Manage your patient visits for today</p>
         </div>
         <div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl text-sm font-medium">
-          {appointments?.length || 0} Appointments
+          {appointments.length || 0} Appointments
         </div>
       </div>
 
       <div className="grid gap-4">
-        {appointments?.length === 0 ? (
+        {appointments.length === 0 ? (
           <div className="text-center py-20 bg-gray-50 rounded-3xl border border-dashed">
             <Calendar className="mx-auto text-gray-300 mb-2" size={40} />
             <p className="text-gray-400">No appointments scheduled for you.</p>
           </div>
         ) : (
-          appointments?.map((app) => (
+          appointments.map((app) => (
             <div
               key={app.id}
               className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm flex items-center justify-between group hover:border-blue-200 transition-all"
