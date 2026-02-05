@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
+  Briefcase,
 } from "lucide-react";
 
 import AuthInput from "@/components/auth/auth-input";
@@ -80,7 +81,8 @@ export default function SignupForm() {
 
   /* -------------------- Handlers -------------------- */
   const handleChange =
-    (field: keyof SignupRequest) => (e: ChangeEvent<HTMLInputElement>) => {
+    (field: keyof SignupRequest) =>
+    (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       setFormData((prev) => ({ ...prev, [field]: e.target.value }));
       if (errors[field as string])
         setErrors((prev) => ({ ...prev, [field as string]: "" }));
@@ -149,23 +151,57 @@ export default function SignupForm() {
 
         <div className="grid grid-cols-2 gap-4">
           <AuthInput
-            label="Organization"
+            label="Organization Name"
             placeholder="Acme Health"
             value={formData.organization_name}
             onChange={handleChange("organization_name")}
             error={errors.organization_name}
             icon={<Building2 size={16} />}
           />
-          <AuthInput
-            label="Phone"
-            type="tel"
-            placeholder="+234..."
-            value={formData.phone}
-            onChange={handleChange("phone")}
-            error={errors.phone}
-            icon={<Phone size={16} />}
-          />
+          <div className="space-y-1">
+            <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wide mb-2">
+              Organization Type
+            </label>
+            <div className="relative">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400">
+                <Briefcase size={16} />
+              </div>
+              <select
+                value={formData.organization_type}
+                onChange={handleChange("organization_type")}
+                className={`w-full pl-11 pr-4 py-3 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 transition-all ${
+                  errors.organization_type
+                    ? "border-red-300 bg-red-50"
+                    : "border-neutral-200 bg-white"
+                }`}
+              >
+                <option value="">Select type</option>
+                <option value="hospital">Hospital</option>
+                <option value="clinic">Clinic</option>
+                <option value="pharmacy">Pharmacy</option>
+                <option value="laboratory">Laboratory</option>
+                <option value="insurance">Insurance Provider</option>
+                <option value="research">Research Institution</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            {errors.organization_type && (
+              <p className="text-xs text-red-500 mt-1 ml-1">
+                {errors.organization_type}
+              </p>
+            )}
+          </div>
         </div>
+
+        <AuthInput
+          label="Phone"
+          type="tel"
+          placeholder="+234..."
+          value={formData.phone}
+          onChange={handleChange("phone")}
+          error={errors.phone}
+          icon={<Phone size={16} />}
+        />
 
         <div className="grid grid-cols-2 gap-4">
           <div className="relative">
