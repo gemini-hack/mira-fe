@@ -111,4 +111,36 @@ export const workersApi = {
       {}
     );
   },
+
+  /**
+   * GET /api/v1/workers/dashboard/stats
+   * Returns dashboard statistics scoped to the requesting user's role
+   */
+  getDashboardStats: async (): Promise<{
+    total_patients: number;
+    needs_attention: number;
+    pending_actions: number;
+    resolved_today: number;
+  }> => {
+    try {
+      return await apiClient.get<{
+        total_patients: number;
+        needs_attention: number;
+        pending_actions: number;
+        resolved_today: number;
+      }>("/workers/dashboard/stats");
+    } catch (error) {
+      // Clean error message similar to getAdminAnalytics
+      let cleanMessage = "Failed to load worker dashboard stats";
+
+      if (error instanceof Error) {
+        cleanMessage = error.message
+          .replace(/^\[.*?\]\s*/, "")
+          .replace(/^\d+:\s*/, "")
+          .trim();
+      }
+
+      throw new Error(cleanMessage);
+    }
+  },
 };
