@@ -26,7 +26,7 @@ export default function Pricing() {
         whileInView="visible"
         viewport={{ once: true, margin: "-100px" }}
         variants={fadeInUp}
-        className="relative overflow-hidden rounded-[32px] bg-neutral-900 ring-1 ring-neutral-800 p-6 sm:p-12 shadow-2xl"
+        className="relative overflow-hidden rounded-4xl bg-neutral-900 ring-1 ring-neutral-800 p-6 sm:p-12 shadow-2xl"
       >
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
           <div>

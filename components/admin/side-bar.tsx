@@ -29,8 +29,8 @@ const NAV_ITEMS = [
   //icon: CalendarRange,
   //},
   {
-    label: "Upload Hospital Data",
-    href: "/admin/upload-data",
+    label: "Integrate EHR Data",
+    href: "/admin/ehr",
     icon: UploadCloud,
   },
   { label: "Settings", href: "/admin/settings", icon: Settings },
