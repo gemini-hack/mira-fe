@@ -4,7 +4,7 @@ import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import TrustedBy from "@/components/landing/TrustedBy";
 import Features from "@/components/landing/Features";
-import Pricing from "@/components/landing/Pricing";
+// import Pricing from "@/components/landing/Pricing";
 import Footer from "@/components/landing/Footer";
 
 export default function LandingPage() {
@@ -14,7 +14,7 @@ export default function LandingPage() {
       <Hero />
       <TrustedBy />
       <Features />
-      <Pricing />
+      {/* <Pricing /> */}
       <Footer />
     </div>
   );
