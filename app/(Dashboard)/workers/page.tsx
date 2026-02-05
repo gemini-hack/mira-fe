@@ -7,9 +7,12 @@ import WelcomeBanner from "@/components/workers/WelcomeBanner";
 import ActivityFeed from "@/components/workers/ActivityFeed";
 import QuickActions from "@/components/workers/QuickActions";
 import { Users, AlertCircle, Clock, CheckCircle2 } from "lucide-react";
+import { useWorkersDashboard } from "@/app/hooks/use-workers-dashboard";
 
 function WorkersDashboard() {
   const user = useAuthStore((state) => state.user);
+
+  const { data, isLoading, isError, error } = useWorkersDashboard();
 
   // Format current date: "January 22, 2026"
   const currentDate = new Date().toLocaleDateString("en-US", {
@@ -34,30 +37,40 @@ function WorkersDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Total Patients"
-          value="32"
+          value={(data?.total_patients ?? 0).toString()}
           icon={<Users size={18} className="text-[#6366F1]" />}
+          isLoading={isLoading}
         />
         <StatCard
           title="Needs Attention"
-          value="19"
+          value={(data?.needs_attention ?? 0).toString()}
           icon={<AlertCircle size={18} className="text-[#6366F1]" />}
           linkText="View queue"
           isActive
+          isLoading={isLoading}
         />
         <StatCard
           title="Pending Actions"
-          value="8"
+          value={(data?.pending_actions ?? 0).toString()}
           icon={<Clock size={18} className="text-[#F59E0B]" />}
+          isLoading={isLoading}
         />
         <StatCard
           title="Resolved Today"
-          value="5"
+          value={(data?.resolved_today ?? 0).toString()}
           icon={<CheckCircle2 size={18} className="text-[#10B981]" />}
+          isLoading={isLoading}
         />
       </div>
 
       {/* Main Banner */}
-      <WelcomeBanner count={32} />
+      <WelcomeBanner count={isLoading ? 0 : (data?.total_patients ?? 0)} />
+
+      {isError && (
+        <div className="flex flex-col items-center justify-center h-40 text-center text-red-500">
+          <p>{(error as Error)?.message || "Failed to load dashboard"}</p>
+        </div>
+      )}
 
       {/* Bottom Layout: Activity and Actions */}
       <div className="grid grid-cols-1 gap-8">
