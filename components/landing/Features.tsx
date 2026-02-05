@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Activity, CheckCircle2, BarChart2, Globe, Check } from "lucide-react";
+import { Activity, CheckCircle2, BarChart2, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 
 const fadeIn = {
@@ -49,7 +49,7 @@ export default function Features() {
         {/* Feature 1: AI Analysis (Large) */}
         <motion.div
           variants={fadeIn}
-          className="md:col-span-6 lg:col-span-8 bg-neutral-900 rounded-[32px] p-8 md:p-12 relative overflow-hidden group"
+          className="md:col-span-6 lg:col-span-8 bg-neutral-900 rounded-4xl p-8 md:p-12 relative overflow-hidden group"
         >
           <div className="relative z-10 max-w-md">
             <div className="w-12 h-12 rounded-full bg-neutral-800 flex items-center justify-center mb-6 text-bio-blue border border-neutral-700">
@@ -73,7 +73,7 @@ export default function Features() {
         {/* Feature 2: Task Management (Tall) */}
         <motion.div
           variants={fadeIn}
-          className="md:col-span-6 lg:col-span-4 bg-white border border-neutral-200 rounded-[32px] p-8 relative overflow-hidden group hover:shadow-lg transition-all duration-300"
+          className="md:col-span-6 lg:col-span-4 bg-white border border-neutral-200 rounded-4xl p-8 relative overflow-hidden group hover:shadow-lg transition-all duration-300"
         >
           <div className="relative z-10 h-full flex flex-col">
             <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mb-6 text-neutral-900">
@@ -107,7 +107,7 @@ export default function Features() {
         {/* Feature 3: Analytics (Wide) */}
         <motion.div
           variants={fadeIn}
-          className="md:col-span-6 lg:col-span-4 bg-bio-100/50 border border-bio-300/30 rounded-[32px] p-8 relative overflow-hidden group"
+          className="md:col-span-6 lg:col-span-4 bg-bio-100/50 border border-bio-300/30 rounded-4xl p-8 relative overflow-hidden group"
         >
           <div className="relative z-10">
             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center mb-6 text-bio-900 shadow-sm">
@@ -135,7 +135,7 @@ export default function Features() {
         {/* Feature 4: Integration */}
         <motion.div
           variants={fadeIn}
-          className="md:col-span-6 lg:col-span-4 bg-white border border-neutral-200 rounded-[32px] p-8 relative overflow-hidden group hover:shadow-lg transition-all duration-300"
+          className="md:col-span-6 lg:col-span-4 bg-white border border-neutral-200 rounded-4xl p-8 relative overflow-hidden group hover:shadow-lg transition-all duration-300"
         >
           <div className="relative z-10">
             <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mb-6 text-neutral-900">
@@ -156,10 +156,10 @@ export default function Features() {
           </div>
         </motion.div>
 
-        {/* Feature 5: Security (Special) */}
+        {/* Feature 5: Security (Special)
         <motion.div
           variants={fadeIn}
-          className="md:col-span-12 lg:col-span-4 bg-gradient-to-br from-neutral-100 to-white border border-neutral-200 rounded-[32px] p-8 relative overflow-hidden"
+          className="md:col-span-12 lg:col-span-4 bg-linear-to-br from-neutral-100 to-white border border-neutral-200 rounded-4xl p-8 relative overflow-hidden"
         >
           <div className="relative z-10">
             <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center mb-6 text-bio-blue">
@@ -185,7 +185,7 @@ export default function Features() {
               </li>
             </ul>
           </div>
-        </motion.div>
+        </motion.div> */}
       </motion.div>
     </section>
   );

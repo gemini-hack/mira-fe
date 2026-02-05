@@ -11,7 +11,8 @@ export default function Navbar() {
             href="#"
             className="text-xl font-semibold tracking-tighter flex items-center gap-1"
           >
-            mira<span className="text-neutral-400">.ai</span>
+            Mira
+            <span className="text-neutral-400" />
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-500">
             <Link
