@@ -66,8 +66,9 @@ export const caseloadApi = {
    * GET /api/v1/caseload/my
    */
   getMyCaseload: async (params?: CaseloadQueryParams) => {
+    // Fixed: Specify the Record type instead of 'any'
     const query = buildQueryString(
-      params as Record<string, string | number | undefined>
+      params as Record<string, string | number | boolean | null | undefined>
     );
     const response = await apiClient.get<ApiResponse<Patient[]>>(
       `/caseload/my${query}`

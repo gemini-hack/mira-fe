@@ -101,7 +101,7 @@ export default function ActivityFeed() {
 
       {activities.length >= 10 && (
         <Link
-          href="/dashboard/activities"
+          href="/workers/activities"
           className="w-full mt-8 pt-6 border-t border-gray-100 flex items-center justify-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 transition-all hover:gap-3"
         >
           View More Activities
