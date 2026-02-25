@@ -84,7 +84,6 @@ export default function VoiceAgent() {
       cancelled = true;
       connectingRef.current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, session, closeVoiceAgent]);
 
   // User-initiated or SDK-initiated disconnect
