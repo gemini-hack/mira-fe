@@ -241,15 +241,13 @@ export default function Sidebar({
                 </p>
               </div>
             )}
-            {!isMinimized && (
-              <button
-                onClick={() => clearAuth()}
-                className="text-gray-400 hover:text-red-500 transition-colors p-1"
-                title="Logout"
-              >
-                <SignOutIcon size={16} weight="duotone" />
-              </button>
-            )}
+            <button
+              onClick={() => clearAuth()}
+              className="text-gray-400 hover:text-red-500 transition-colors p-1"
+              title="Logout"
+            >
+              <SignOutIcon size={16} weight="duotone" />
+            </button>
           </div>
         </div>
       </aside>

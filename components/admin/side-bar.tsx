@@ -257,7 +257,8 @@ export default function SideBar({
             )}
             <button
               onClick={() => logoutMutation.mutate()}
-              className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+              className="p-1 text-gray-400 hover:text-red-600 transition-colors"
+              title="Logout"
             >
               <SignOutIcon size={16} weight="duotone" />
             </button>
