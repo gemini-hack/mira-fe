@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { CheckCircle2, AlertCircle, X, Loader2 } from "lucide-react";
+import {
+  CheckCircleIcon,
+  WarningCircleIcon as AlertCircle,
+  XIcon,
+  CircleNotchIcon as Loader2,
+} from "@phosphor-icons/react";
 
 export type ToastType = "success" | "error" | "loading";
 
@@ -34,15 +39,23 @@ export default function CustomToast({
   };
 
   const icons = {
-    success: <CheckCircle2 size={18} className="text-green-600" />,
-    error: <AlertCircle size={18} className="text-red-600" />,
-    loading: <Loader2 size={18} className="text-indigo-600 animate-spin" />,
+    success: (
+      <CheckCircleIcon size={18} weight="duotone" className="text-green-600" />
+    ),
+    error: <AlertCircle size={18} weight="duotone" className="text-red-600" />,
+    loading: (
+      <Loader2
+        size={18}
+        weight="bold"
+        className="text-indigo-600 animate-spin"
+      />
+    ),
   };
 
   return (
     <div className="fixed bottom-6 right-6 z-100 animate-in slide-in-from-right-full fade-in duration-300">
       <div
-        className={`flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-lg min-w-75 ${styles[type]}`}
+        className={`flex items-center gap-3 px-4 py-3 rounded-2xl border border-gray-200 min-w-75 ${styles[type]}`}
       >
         {icons[type]}
         <p className="text-sm font-semibold flex-1">{message}</p>
@@ -51,7 +64,7 @@ export default function CustomToast({
             onClick={onClose}
             className="p-1 hover:bg-black/5 rounded-full transition-colors"
           >
-            <X size={14} />
+            <XIcon size={14} weight="bold" />
           </button>
         )}
       </div>

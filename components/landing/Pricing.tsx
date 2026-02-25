@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
-import { Check, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { CheckIcon, XIcon } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -26,7 +26,7 @@ export default function Pricing() {
         whileInView="visible"
         viewport={{ once: true, margin: "-100px" }}
         variants={fadeInUp}
-        className="relative overflow-hidden rounded-4xl bg-neutral-900 ring-1 ring-neutral-800 p-6 sm:p-12 shadow-2xl"
+        className="relative overflow-hidden rounded-4xl bg-neutral-900 ring-1 ring-neutral-800 p-6 sm:p-12 border border-neutral-800"
       >
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
           <div>
@@ -66,15 +66,15 @@ export default function Pricing() {
             </div>
             <ul className="mt-8 space-y-4 text-sm text-neutral-400">
               <li className="flex items-center gap-3">
-                <Check className="text-bio-blue" size={18} />
+                <CheckIcon className="text-bio-blue" size={18} />
                 <span>Basic analytics</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-blue" size={18} />
+                <CheckIcon className="text-bio-blue" size={18} />
                 <span>Up to 5 patients</span>
               </li>
               <li className="flex items-center gap-3 opacity-50">
-                <X className="text-neutral-600" size={18} />
+                <XIcon className="text-neutral-600" size={18} weight="bold" />
                 <span>Custom Integrations</span>
               </li>
             </ul>
@@ -91,30 +91,10 @@ export default function Pricing() {
             variants={fadeInUp}
             className="bg-neutral-950 rounded-2xl p-8 relative border border-transparent"
           >
-            {/* Animated Gradient Border */}
-            <div
-              className="absolute inset-0 rounded-2xl pointer-events-none z-[-1]"
-              style={{
-                background:
-                  "linear-gradient(45deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.05), rgba(56, 189, 248, 0.2))",
-                backgroundSize: "200% 200%",
-                margin: "-1px",
-                animation: "steam 20s linear infinite",
-              }}
-            />
-            <div
-              className="absolute inset-0 rounded-2xl pointer-events-none z-[-2] blur-xl opacity-20"
-              style={{
-                background:
-                  "linear-gradient(45deg, rgba(56, 189, 248, 0.5), transparent)",
-                backgroundSize: "200% 200%",
-                margin: "-2px",
-                animation: "steam 20s linear infinite",
-              }}
-            />
+            <div className="absolute inset-0 rounded-2xl pointer-events-none z-[-1] border border-bio-blue/20" />
 
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bio-blue bg-neutral-900 border border-bio-blue/30 rounded-full px-3 py-1 shadow-lg">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bio-blue bg-neutral-900 border border-bio-blue/30 rounded-full px-3 py-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-bio-blue animate-pulse" />
                 Most popular
               </span>
@@ -135,21 +115,29 @@ export default function Pricing() {
               </div>
               <ul className="mt-8 space-y-4 text-sm text-neutral-300">
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-blue" size={18} />
+                  <CheckIcon
+                    className="text-bio-blue"
+                    size={18}
+                    weight="bold"
+                  />
                   <span>Unlimited patients</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-blue" size={18} />
+                  <CheckIcon
+                    className="text-bio-blue"
+                    size={18}
+                    weight="bold"
+                  />
                   <span>Custom Integrations</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Check className="text-bio-blue" size={18} />
+                  <CheckIcon className="text-bio-blue" size={18} />
                   <span>Advanced analytics</span>
                 </li>
               </ul>
               <a
                 href="#"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-bio-blue hover:bg-bio-400 text-neutral-900 h-12 text-sm font-semibold transition-colors shadow-lg shadow-bio-blue/20"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-bio-blue hover:bg-bio-400 text-neutral-900 h-12 text-sm font-semibold transition-colors border border-bio-blue"
               >
                 Start Pro trial
               </a>
@@ -172,15 +160,15 @@ export default function Pricing() {
             </div>
             <ul className="mt-8 space-y-4 text-sm text-neutral-400">
               <li className="flex items-center gap-3">
-                <Check className="text-bio-blue" size={18} />
+                <CheckIcon className="text-bio-blue" size={18} />
                 <span>Everything in Pro</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-blue" size={18} />
+                <CheckIcon className="text-bio-blue" size={18} />
                 <span>Dedicated support</span>
               </li>
               <li className="flex items-center gap-3">
-                <Check className="text-bio-blue" size={18} />
+                <CheckIcon className="text-bio-blue" size={18} />
                 <span>On-premise deployment</span>
               </li>
             </ul>

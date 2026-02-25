@@ -3,6 +3,9 @@
 import { ReactNode, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthBootstrap } from "./hooks/use-auth-bootstrap";
+import { Toaster } from "react-hot-toast";
+import { Toaster as SonnerToaster } from "sonner";
+import VoiceAgent from "@/components/voice/VoiceAgent";
 
 export default function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -26,6 +29,11 @@ export default function Providers({ children }: { children: ReactNode }) {
   useAuthBootstrap();
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <VoiceAgent />
+      <Toaster position="top-right" />
+      <SonnerToaster position="top-right" richColors />
+    </QueryClientProvider>
   );
 }

@@ -31,10 +31,12 @@ export default function ResolvedCasesModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-[2.5rem] max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
+      <div className="bg-white rounded-[2.5rem] max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col border border-gray-200">
         <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Resolved Cases</h2>
+            <h2 className="text-2xl font-semibold text-gray-900">
+              Resolved Cases
+            </h2>
             <p className="text-sm text-gray-500 font-medium mt-1">
               Recently completed patient interactions
             </p>
@@ -68,10 +70,10 @@ export default function ResolvedCasesModal({
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-start">
-                      <h4 className="font-bold text-gray-900">
+                      <h4 className="font-medium text-gray-900">
                         {item.patient_name}
                       </h4>
-                      <span className="text-[10px] uppercase font-bold px-2 py-1 bg-green-100 text-green-700 rounded-md tracking-wider">
+                      <span className="text-[10px] uppercase font-medium px-2 py-1 bg-green-100 text-green-700 rounded-md tracking-wider">
                         {item.visit_mode?.replace("_", " ")}
                       </span>
                     </div>

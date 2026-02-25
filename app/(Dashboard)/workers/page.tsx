@@ -1,87 +1,121 @@
 "use client";
 
 import React from "react";
+import {
+  UsersThreeIcon,
+  WarningCircleIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  CaretDownIcon,
+} from "@phosphor-icons/react";
 import { useAuthStore } from "@/app/stores/auth-store";
-import StatCard from "@/components/workers/StatCard";
-import WelcomeBanner from "@/components/workers/WelcomeBanner";
+import { useWorkersDashboard } from "@/app/hooks/use-workers-dashboard";
+
+// Components
+import EnhancedStatCard from "@/components/dashboard/EnhancedStatCard";
 import ActivityFeed from "@/components/workers/ActivityFeed";
 import QuickActions from "@/components/workers/QuickActions";
-import { Users, AlertCircle, Clock, CheckCircle2 } from "lucide-react";
-import { useWorkersDashboard } from "@/app/hooks/use-workers-dashboard";
 
 function WorkersDashboard() {
   const user = useAuthStore((state) => state.user);
-
   const { data, isLoading, isError, error } = useWorkersDashboard();
 
-  // Format current date: "January 22, 2026"
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-center text-red-500">
+        <p>{(error as Error)?.message || "Failed to load dashboard"}</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-300 mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* Top Header */}
-      <div>
-        <h1 className="text-[28px] font-bold text-[#111827]">
-          Welcome {user?.first_name || "Alex"}!
-        </h1>
-        <p className="text-[#6B7280] text-sm mt-1">
-          Here&apos;s your patient care overview for {currentDate}
+    <div className="pb-10">
+      {/* Greeting Section */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 group cursor-pointer mb-1 w-fit">
+          <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center border border-indigo-200 text-indigo-700 font-bold text-[12px]">
+            {user?.first_name?.charAt(0)}
+            {user?.last_name?.charAt(0)}
+          </div>
+          <h1 className="text-[22px] font-semibold text-black flex items-center gap-1.5 leading-none">
+            {user?.first_name} {user?.last_name}
+            <CaretDownIcon
+              size={18}
+              weight="duotone"
+              className="text-gray-400 group-hover:text-black transition-colors"
+            />
+          </h1>
+        </div>
+        <p className="text-gray-400 text-[13px] font-medium font-sans">
+          Welcome back, {user?.first_name}. Here&apos;s your clinical caseload
+          and patient care overview.
         </p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
+      {/* Main Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <EnhancedStatCard
           title="Total Patients"
-          value={(data?.total_patients ?? 0).toString()}
-          icon={<Users size={18} className="text-[#6366F1]" />}
+          value={isLoading ? "..." : (data?.total_patients ?? 0).toString()}
+          subtext="Assigned active patients"
+          infoText="Number of active patients currently assigned to you"
+          icon={<UsersThreeIcon size={18} weight="duotone" />}
           isLoading={isLoading}
         />
-        <StatCard
+        <EnhancedStatCard
           title="Needs Attention"
-          value={(data?.needs_attention ?? 0).toString()}
-          icon={<AlertCircle size={18} className="text-[#6366F1]" />}
-          linkText="View queue"
-          isActive
+          value={isLoading ? "..." : (data?.needs_attention ?? 0).toString()}
+          subtext="Critical patient alerts"
+          infoText="Patients flagged with critical or urgent alerts"
+          icon={
+            <WarningCircleIcon
+              size={18}
+              weight="duotone"
+              className="text-red-500"
+            />
+          }
+          rightLabel="View Queue"
           isLoading={isLoading}
         />
-        <StatCard
+        <EnhancedStatCard
           title="Pending Actions"
-          value={(data?.pending_actions ?? 0).toString()}
-          icon={<Clock size={18} className="text-[#F59E0B]" />}
+          value={isLoading ? "..." : (data?.pending_actions ?? 0).toString()}
+          subtext="Scheduled care tasks"
+          infoText="Care tasks awaiting your review or action"
+          icon={
+            <ClockIcon size={18} weight="duotone" className="text-blue-500" />
+          }
           isLoading={isLoading}
         />
-        <StatCard
+        <EnhancedStatCard
           title="Resolved Today"
-          value={(data?.resolved_today ?? 0).toString()}
-          icon={<CheckCircle2 size={18} className="text-[#10B981]" />}
+          value={isLoading ? "..." : (data?.resolved_today ?? 0).toString()}
+          subtext="Completed care actions"
+          infoText="Actions completed by you or the AI agent today"
+          icon={
+            <CheckCircleIcon
+              size={18}
+              weight="duotone"
+              className="text-emerald-500"
+            />
+          }
           isLoading={isLoading}
         />
       </div>
 
-      {/* Main Banner */}
-      <WelcomeBanner count={isLoading ? 0 : (data?.total_patients ?? 0)} />
-
-      {isError && (
-        <div className="flex flex-col items-center justify-center h-40 text-center text-red-500">
-          <p>{(error as Error)?.message || "Failed to load dashboard"}</p>
-        </div>
-      )}
-
-      {/* Bottom Layout: Activity and Actions */}
-      <div className="grid grid-cols-1 gap-8">
+      {/* Activity Feed */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden p-6">
         <ActivityFeed />
+      </div>
+
+      {/* Quick Actions */}
+      <div className="mt-10">
         <QuickActions />
       </div>
     </div>
   );
 }
 
-// Wrap the component with ProtectedRoute before exporting
 export default function ProtectedWorkersDashboard() {
   return <WorkersDashboard />;
 }

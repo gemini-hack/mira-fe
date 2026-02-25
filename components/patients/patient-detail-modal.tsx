@@ -3,22 +3,23 @@
 import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  X,
-  Phone,
-  MapPin,
-  History,
-  Bot,
-  Clock,
-  AlertCircle,
-  FileText,
-  Beaker,
-  Edit3,
-  Save,
-  Loader2,
-  CheckCircle2,
-} from "lucide-react";
+  XIcon,
+  PhoneIcon,
+  MapPinIcon,
+  ClockCounterClockwiseIcon as HistoryIcon,
+  RobotIcon as BotIcon,
+  ClockIcon,
+  WarningCircleIcon as AlertCircleIcon,
+  FileTextIcon,
+  FlaskIcon,
+  PencilSimpleLineIcon as Edit3Icon,
+  FloppyDiskIcon as SaveIcon,
+  CircleNotchIcon as Loader2Icon,
+  CheckCircleIcon,
+} from "@phosphor-icons/react";
 import { patientsApi, CreatePatientDTO } from "@/app/lib/api/patients";
 import { toast } from "sonner";
+import { Select } from "@/components/ui/select";
 
 interface PatientDetailsModalProps {
   patientId: string;
@@ -93,9 +94,12 @@ export default function PatientDetailsModal({
   if (loadingPatient) {
     return (
       <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-        <div className="bg-white p-6 md:p-10 rounded-4xl md:rounded-[40px] flex flex-col items-center gap-4 shadow-2xl">
-          <Loader2 className="w-10 h-10 md:w-12 md:h-12 text-[#1A237E] animate-spin" />
-          <p className="text-gray-500 font-bold tracking-tight text-center">
+        <div className="bg-white p-6 md:p-10 rounded-4xl md:rounded-[40px] flex flex-col items-center gap-4 border border-gray-200">
+          <Loader2Icon
+            className="w-10 h-10 md:w-12 md:h-12 text-[#1A237E] animate-spin"
+            weight="bold"
+          />
+          <p className="text-gray-500 font-medium tracking-tight text-center">
             Retrieving Patient File...
           </p>
         </div>
@@ -106,15 +110,21 @@ export default function PatientDetailsModal({
   if (isPatientError || !patient) {
     return (
       <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-        <div className="bg-white p-8 rounded-3xl max-w-sm w-full text-center shadow-2xl">
-          <AlertCircle className="text-red-500 mx-auto mb-4" size={48} />
-          <h2 className="text-lg font-bold text-gray-800">Connection Error</h2>
+        <div className="bg-white p-8 rounded-3xl max-w-sm w-full text-center border border-gray-200">
+          <AlertCircleIcon
+            className="text-red-500 mx-auto mb-4"
+            size={48}
+            weight="duotone"
+          />
+          <h2 className="text-lg font-medium text-gray-800">
+            Connection Error
+          </h2>
           <p className="text-gray-500 text-sm mb-6">
             Could not sync with clinical database.
           </p>
           <button
             onClick={onClose}
-            className="w-full bg-[#1A237E] text-white py-3 rounded-xl font-bold"
+            className="w-full bg-[#1A237E] text-white py-3 rounded-xl font-medium"
           >
             Close
           </button>
@@ -125,7 +135,7 @@ export default function PatientDetailsModal({
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center p-2 md:p-4 bg-black/70 backdrop-blur-md">
-      <div className="bg-white w-full max-w-6xl max-h-[98vh] md:max-h-[94vh] rounded-3xl md:rounded-[40px] shadow-2xl overflow-hidden flex flex-col border border-white/20">
+      <div className="bg-white w-full max-w-6xl max-h-[98vh] md:max-h-[94vh] rounded-3xl md:rounded-[40px] border border-gray-200 overflow-hidden flex flex-col">
         {/* HEADER - Updated for Dynamic Expansion */}
         <div className="shrink-0 p-5 md:p-8 border-b border-gray-100 bg-[#1A237E] text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 pointer-events-none" />
@@ -133,7 +143,7 @@ export default function PatientDetailsModal({
           <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-6 relative z-10">
             {/* Identity Group */}
             <div className="flex items-center gap-4 md:gap-6 flex-1 min-w-0">
-              <div className="h-14 w-14 md:h-16 md:w-16 shrink-0 rounded-xl md:rounded-2xl bg-white/10 flex items-center justify-center text-xl md:text-3xl font-black border border-white/20 shadow-inner">
+              <div className="h-14 w-14 md:h-16 md:w-16 shrink-0 rounded-xl md:rounded-2xl bg-white/10 flex items-center justify-center text-xl md:text-3xl font-black border border-white/20">
                 {patient.first_name?.[0]}
                 {patient.last_name?.[0]}
               </div>
@@ -142,14 +152,14 @@ export default function PatientDetailsModal({
                 {isEditing ? (
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input
-                      className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-base md:text-2xl font-bold outline-none focus:ring-2 focus:ring-blue-400 w-full"
+                      className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-base md:text-2xl font-medium outline-none focus:ring-2 focus:ring-blue-400 w-full"
                       value={formData.first_name ?? ""}
                       onChange={(e) =>
                         setFormData({ ...formData, first_name: e.target.value })
                       }
                     />
                     <input
-                      className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-base md:text-2xl font-bold outline-none focus:ring-2 focus:ring-blue-400 w-full"
+                      className="bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-base md:text-2xl font-medium outline-none focus:ring-2 focus:ring-blue-400 w-full"
                       value={formData.last_name ?? ""}
                       onChange={(e) =>
                         setFormData({ ...formData, last_name: e.target.value })
@@ -184,12 +194,12 @@ export default function PatientDetailsModal({
                 <button
                   onClick={() => updateMutation.mutate(formData)}
                   disabled={updateMutation.isPending}
-                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3.5 md:py-3 rounded-xl md:rounded-2xl transition-all font-black text-sm shadow-xl disabled:opacity-50"
+                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3.5 md:py-3 rounded-xl md:rounded-2xl transition-all font-black text-sm border border-emerald-500 disabled:opacity-50"
                 >
                   {updateMutation.isPending ? (
-                    <Loader2 className="animate-spin" size={18} />
+                    <Loader2Icon className="animate-spin" size={18} />
                   ) : (
-                    <Save size={18} />
+                    <SaveIcon size={18} weight="duotone" />
                   )}
                   <span className="uppercase tracking-tight">Save Changes</span>
                 </button>
@@ -198,7 +208,7 @@ export default function PatientDetailsModal({
                   onClick={() => setIsEditing(true)}
                   className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-3.5 md:py-3 rounded-xl md:rounded-2xl transition-all font-black text-sm border border-white/10 backdrop-blur-sm"
                 >
-                  <Edit3 size={18} />
+                  <Edit3Icon size={18} weight="bold" />
                   <span className="uppercase tracking-tight">
                     Update Profile
                   </span>
@@ -209,11 +219,11 @@ export default function PatientDetailsModal({
                 onClick={onClose}
                 className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-white/5 hover:bg-red-500 text-white px-6 py-3.5 md:py-3 rounded-xl md:rounded-2xl transition-all font-black text-sm border border-white/10"
               >
-                <X size={18} className="lg:hidden" />
+                <XIcon size={18} weight="bold" className="lg:hidden" />
                 <span className="lg:hidden uppercase tracking-tight">
                   Close File
                 </span>
-                <X size={28} className="hidden lg:block" />
+                <XIcon size={28} weight="bold" className="hidden lg:block" />
               </button>
             </div>
           </div>
@@ -225,13 +235,19 @@ export default function PatientDetailsModal({
             {/* Contact Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
               <EditableCard
-                icon={<Phone size={14} className="text-blue-600" />}
+                icon={
+                  <PhoneIcon
+                    size={14}
+                    weight="duotone"
+                    className="text-blue-600"
+                  />
+                }
                 label="Primary Contact"
                 isEditing={isEditing}
                 value={patient.phone}
                 editNode={
                   <input
-                    className="w-full text-sm font-bold border-b-2 border-blue-100 py-1 outline-none focus:border-blue-600 bg-transparent"
+                    className="w-full text-sm font-medium border-b-2 border-blue-100 py-1 outline-none focus:border-blue-600 bg-transparent"
                     value={formData.phone ?? ""}
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
@@ -240,13 +256,19 @@ export default function PatientDetailsModal({
                 }
               />
               <EditableCard
-                icon={<MapPin size={14} className="text-red-500" />}
+                icon={
+                  <MapPinIcon
+                    size={14}
+                    weight="duotone"
+                    className="text-red-500"
+                  />
+                }
                 label="Resident Address"
                 isEditing={isEditing}
                 value={patient.address}
                 editNode={
                   <input
-                    className="w-full text-sm font-bold border-b-2 border-red-100 py-1 outline-none focus:border-red-600 bg-transparent"
+                    className="w-full text-sm font-medium border-b-2 border-red-100 py-1 outline-none focus:border-red-600 bg-transparent"
                     value={formData.address ?? ""}
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
@@ -255,25 +277,29 @@ export default function PatientDetailsModal({
                 }
               />
               <EditableCard
-                icon={<Beaker size={14} className="text-amber-500" />}
+                icon={
+                  <FlaskIcon
+                    size={14}
+                    weight="duotone"
+                    className="text-amber-500"
+                  />
+                }
                 label="Primary Dx"
                 isEditing={isEditing}
                 value={patient.primary_condition}
                 editNode={
-                  <select
-                    className="w-full text-sm font-bold border-b-2 border-amber-100 py-1 outline-none focus:border-amber-600 bg-transparent uppercase"
+                  <Select
+                    options={[
+                      { label: "HIV", value: "hiv" },
+                      { label: "Hypertension", value: "hypertension" },
+                      { label: "Diabetes", value: "diabetes" },
+                    ]}
                     value={formData.primary_condition ?? ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        primary_condition: e.target.value,
-                      })
+                    onChange={(val) =>
+                      setFormData({ ...formData, primary_condition: val })
                     }
-                  >
-                    <option value="hiv">HIV</option>
-                    <option value="hypertension">Hypertension</option>
-                    <option value="diabetes">Diabetes</option>
-                  </select>
+                    className="w-full text-sm font-black border-b-2 border-amber-100 py-1 outline-none focus:border-amber-600 bg-transparent uppercase cursor-pointer flex justify-between tracking-widest text-amber-900"
+                  />
                 }
               />
             </div>
@@ -282,12 +308,12 @@ export default function PatientDetailsModal({
             <div
               className={`p-5 md:p-8 rounded-3xl md:rounded-4xl border-2 transition-all ${
                 isEditing
-                  ? "bg-white border-blue-600 shadow-xl"
+                  ? "bg-white border-blue-600"
                   : "bg-blue-50/50 border-blue-100"
               }`}
             >
               <h4 className="font-black text-[#1A237E] mb-4 flex items-center gap-2 uppercase text-[10px] tracking-widest">
-                <History size={16} /> Longitudinal History
+                <HistoryIcon size={16} weight="duotone" /> Longitudinal History
               </h4>
               {isEditing ? (
                 <textarea
@@ -312,7 +338,11 @@ export default function PatientDetailsModal({
             <div className="space-y-6">
               <h3 className="text-lg md:text-xl font-black text-gray-900 flex items-center gap-3">
                 <div className="p-2 bg-blue-100 rounded-lg">
-                  <FileText size={18} className="text-blue-700" />
+                  <FileTextIcon
+                    size={18}
+                    weight="duotone"
+                    className="text-blue-700"
+                  />
                 </div>
                 Diagnostic Profiles
               </h3>
@@ -343,7 +373,7 @@ export default function PatientDetailsModal({
                   !patient.hypertension_profile &&
                   !patient.diabetes_profile && (
                     <div className="bg-gray-100/50 p-12 rounded-4xl text-center border-2 border-dashed border-gray-200">
-                      <p className="text-gray-400 font-bold uppercase text-[10px] tracking-widest">
+                      <p className="text-gray-400 font-medium uppercase text-[10px] tracking-widest">
                         No Active Profiles
                       </p>
                     </div>
@@ -354,10 +384,15 @@ export default function PatientDetailsModal({
 
           {/* AI ACTIVITY */}
           <div className="lg:col-span-4 flex flex-col min-h-100 lg:min-h-0">
-            <div className="bg-white rounded-3xl md:rounded-[40px] p-6 md:p-8 border border-gray-100 shadow-xl flex-1 flex flex-col">
+            <div className="bg-white rounded-3xl md:rounded-[40px] p-6 md:p-8 border border-gray-200 flex-1 flex flex-col">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="flex items-center gap-3 text-base md:text-lg font-black text-[#1A237E]">
-                  <Bot size={20} className="text-blue-600" /> AI ACTIVITY
+                  <BotIcon
+                    size={20}
+                    weight="duotone"
+                    className="text-blue-600"
+                  />{" "}
+                  AI ACTIVITY
                 </h3>
                 <span className="bg-blue-50 text-blue-700 text-[10px] font-black px-3 py-1 rounded-full border border-blue-100">
                   LIVE
@@ -376,7 +411,7 @@ export default function PatientDetailsModal({
                     {actions.map((action) => (
                       <div key={action.id} className="relative group">
                         <div
-                          className={`absolute -left-7.75 top-1 w-5 h-5 rounded-full border-4 border-white shadow-md ${
+                          className={`absolute -left-7.75 top-1 w-5 h-5 rounded-full border-4 border-white ${
                             action.status === "executed"
                               ? "bg-green-500"
                               : "bg-amber-500"
@@ -387,11 +422,11 @@ export default function PatientDetailsModal({
                             <span className="text-[9px] font-black uppercase text-blue-600 tracking-tighter">
                               {action.action_type}
                             </span>
-                            <span className="text-[8px] text-gray-400 font-bold">
+                            <span className="text-[8px] text-gray-400 font-medium">
                               {new Date(action.created_at).toLocaleDateString()}
                             </span>
                           </div>
-                          <p className="text-[11px] text-gray-700 font-bold leading-relaxed mb-4">
+                          <p className="text-[11px] text-gray-700 font-medium leading-relaxed mb-4">
                             {action.ai_reasoning}
                           </p>
                           <div className="flex items-center justify-between border-t border-gray-100 pt-3">
@@ -409,8 +444,9 @@ export default function PatientDetailsModal({
                               </span>
                             </div>
                             {action.status === "executed" && (
-                              <CheckCircle2
+                              <CheckCircleIcon
                                 size={12}
+                                weight="duotone"
                                 className="text-green-500"
                               />
                             )}
@@ -421,8 +457,12 @@ export default function PatientDetailsModal({
                   </div>
                 ) : (
                   <div className="text-center py-10">
-                    <Clock size={40} className="text-gray-100 mx-auto mb-4" />
-                    <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">
+                    <ClockIcon
+                      size={40}
+                      weight="duotone"
+                      className="text-gray-100 mx-auto mb-4"
+                    />
+                    <p className="text-gray-400 text-[10px] font-medium uppercase tracking-widest">
                       No Recent Logs
                     </p>
                   </div>
@@ -452,7 +492,7 @@ function EditableCard({
   editNode: React.ReactNode;
 }) {
   return (
-    <section className="bg-white p-4 md:p-6 rounded-3xl border border-gray-100 shadow-sm transition-all hover:shadow-lg group">
+    <section className="bg-white p-4 md:p-6 rounded-3xl border border-gray-200 transition-all group">
       <h3 className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase mb-4 tracking-widest group-hover:text-blue-600 transition-colors">
         {icon} <span className="truncate">{label}</span>
       </h3>
@@ -484,7 +524,7 @@ function ProfileDetailSection({
 
   return (
     <div
-      className={`p-6 md:p-8 rounded-4xl border-2 ${themes[theme]} hover:bg-white transition-all shadow-sm`}
+      className={`p-6 md:p-8 rounded-4xl border-2 ${themes[theme]} hover:bg-white transition-all`}
     >
       <h4 className="font-black text-[10px] uppercase tracking-[0.2em] mb-6 opacity-60">
         {title}

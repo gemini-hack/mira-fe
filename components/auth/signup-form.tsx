@@ -4,16 +4,15 @@ import { useState, FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  User,
-  Mail,
-  Lock,
-  Phone,
-  Building2,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  Briefcase,
-} from "lucide-react";
+  UserIcon,
+  EnvelopeSimpleIcon as MailIcon,
+  LockIcon,
+  PhoneIcon,
+  StorefrontIcon as Building2Icon,
+  EyeIcon,
+  EyeSlashIcon as EyeOffIcon,
+  WarningCircleIcon as AlertCircleIcon,
+} from "@phosphor-icons/react";
 
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
@@ -111,7 +110,7 @@ export default function SignupForm() {
   return (
     <div className="w-full flex flex-col scale-90 md:scale-100 origin-top">
       <div className="text-center md:text-left mb-4">
-        <h1 className="text-3xl font-bold text-neutral-900 mb-1 tracking-tight">
+        <h1 className="text-3xl font-medium text-neutral-900 mb-1 tracking-tight">
           Create an account.
         </h1>
         <p className="text-neutral-500 text-sm">
@@ -127,7 +126,7 @@ export default function SignupForm() {
             value={formData.owner_first_name}
             onChange={handleChange("owner_first_name")}
             error={errors.owner_first_name}
-            icon={<User size={16} />}
+            icon={<UserIcon size={16} weight="duotone" />}
           />
           <AuthInput
             label="Last Name"
@@ -135,7 +134,7 @@ export default function SignupForm() {
             value={formData.owner_last_name}
             onChange={handleChange("owner_last_name")}
             error={errors.owner_last_name}
-            icon={<User size={16} />}
+            icon={<UserIcon size={16} weight="duotone" />}
           />
         </div>
 
@@ -146,7 +145,7 @@ export default function SignupForm() {
           value={formData.owner_email}
           onChange={handleChange("owner_email")}
           error={errors.owner_email}
-          icon={<Mail size={16} />}
+          icon={<MailIcon size={16} weight="duotone" />}
         />
 
         <div className="grid grid-cols-2 gap-4">
@@ -156,41 +155,16 @@ export default function SignupForm() {
             value={formData.organization_name}
             onChange={handleChange("organization_name")}
             error={errors.organization_name}
-            icon={<Building2 size={16} />}
+            icon={<Building2Icon size={16} weight="duotone" />}
           />
-          <div className="space-y-1">
-            <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wide mb-2">
-              Organization Type
-            </label>
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400">
-                <Briefcase size={16} />
-              </div>
-              <select
-                value={formData.organization_type}
-                onChange={handleChange("organization_type")}
-                className={`w-full pl-11 pr-4 py-3 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 transition-all ${
-                  errors.organization_type
-                    ? "border-red-300 bg-red-50"
-                    : "border-neutral-200 bg-white"
-                }`}
-              >
-                <option value="">Select type</option>
-                <option value="hospital">Hospital</option>
-                <option value="clinic">Clinic</option>
-                <option value="pharmacy">Pharmacy</option>
-                <option value="laboratory">Laboratory</option>
-                <option value="insurance">Insurance Provider</option>
-                <option value="research">Research Institution</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            {errors.organization_type && (
-              <p className="text-xs text-red-500 mt-1 ml-1">
-                {errors.organization_type}
-              </p>
-            )}
-          </div>
+          <AuthInput
+            label="Organization Type"
+            placeholder="eg. Clinic"
+            value={formData.organization_type}
+            onChange={handleChange("organization_type")}
+            error={errors.organization_type}
+            icon={<Building2Icon size={16} weight="duotone" />}
+          />
         </div>
 
         <AuthInput
@@ -200,7 +174,7 @@ export default function SignupForm() {
           value={formData.phone}
           onChange={handleChange("phone")}
           error={errors.phone}
-          icon={<Phone size={16} />}
+          icon={<PhoneIcon size={16} weight="duotone" />}
         />
 
         <div className="grid grid-cols-2 gap-4">
@@ -212,14 +186,18 @@ export default function SignupForm() {
               value={formData.owner_password}
               onChange={handleChange("owner_password")}
               error={errors.owner_password}
-              icon={<Lock size={16} />}
+              icon={<LockIcon size={16} weight="duotone" />}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900"
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? (
+                <EyeOffIcon size={16} weight="duotone" />
+              ) : (
+                <EyeIcon size={16} weight="duotone" />
+              )}
             </button>
           </div>
           <AuthInput
@@ -229,13 +207,13 @@ export default function SignupForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             error={errors.confirmPassword}
-            icon={<Lock size={16} />}
+            icon={<LockIcon size={16} weight="duotone" />}
           />
         </div>
 
         {apiError && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-[10px] font-bold uppercase tracking-tight border border-red-100 italic">
-            <AlertCircle size={14} />
+          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-[10px] font-medium uppercase tracking-tight border border-red-100 italic">
+            <AlertCircleIcon size={14} weight="duotone" />
             <p>{apiError}</p>
           </div>
         )}
@@ -243,7 +221,7 @@ export default function SignupForm() {
         <div className="pt-2">
           <Button
             type="submit"
-            className="w-full bg-neutral-900 text-white rounded-full py-4 text-sm font-bold hover:bg-neutral-800 shadow-xl shadow-neutral-900/10"
+            className="w-full rounded-lg py-4 text-sm font-medium"
             isLoading={isLoading}
             size="lg"
           >
@@ -256,7 +234,7 @@ export default function SignupForm() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="text-neutral-900 font-bold hover:underline"
+          className="text-neutral-900 font-medium hover:underline"
         >
           Log In
         </Link>

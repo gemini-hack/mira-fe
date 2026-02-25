@@ -24,7 +24,7 @@ const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
           <input
             ref={ref}
             className={cn(
-              "w-full px-4 py-2 rounded-lg border bg-gray-50/50 text-neutral-900 placeholder:text-neutral-300 focus:outline-none transition-all duration-200 border-neutral-200/60 focus:bg-white focus:border-neutral-900 focus:shadow-sm hover:border-neutral-300",
+              "w-full px-4 py-2 rounded-lg border bg-gray-50/50 text-neutral-900 placeholder:text-neutral-300 focus:outline-none transition-all duration-200 border-gray-200 focus:bg-white focus:border-neutral-900 hover:border-neutral-300",
               icon && "pl-11",
               error && "border-red-500 focus:border-red-600 bg-red-50/50",
               className
@@ -33,7 +33,7 @@ const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
           />
         </div>
         {error && (
-          <p className="mt-1.5 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-tight">
+          <p className="mt-1.5 ml-4 text-[10px] font-medium text-red-500 uppercase tracking-tight">
             {error}
           </p>
         )}

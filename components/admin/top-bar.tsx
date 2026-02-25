@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Menu, Bell } from "lucide-react";
+import { ListIcon as Menu, BellIcon } from "@phosphor-icons/react";
 import { useAuthStore } from "@/app/stores/auth-store";
 
 interface TopBarProps {
@@ -22,30 +22,30 @@ export default function TopBar({ onMenuClick }: TopBarProps) {
           }}
           className="lg:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors relative z-50 pointer-events-auto"
         >
-          <Menu size={24} />
+          <Menu size={24} weight="duotone" />
         </button>
 
-        <span className="hidden md:inline font-bold text-gray-400 uppercase text-[10px] tracking-widest">
+        <span className="hidden md:inline font-medium text-gray-400 uppercase text-[10px] tracking-widest">
           Admin Panel
         </span>
       </div>
 
       <div className="flex items-center gap-3 md:gap-6">
         <button className="relative p-2 text-gray-400 hover:text-[#1A237E] transition-colors">
-          <Bell size={20} />
+          <BellIcon size={20} weight="duotone" />
           <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
 
         <div className="flex items-center gap-3 pl-4 border-l border-gray-100">
           <div className="text-right hidden sm:block">
-            <p className="text-xs font-bold text-gray-900 leading-none">
+            <p className="text-[13px] font-medium text-gray-900 leading-none">
               {user?.first_name} {user?.last_name}
             </p>
-            <p className="text-[10px] text-gray-400 uppercase font-bold mt-1">
+            <p className="text-[10px] text-gray-400 uppercase font-medium mt-1">
               {user?.role}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1A237E] font-bold">
+          <div className="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1A237E] font-medium">
             {user?.first_name?.[0]}
           </div>
         </div>

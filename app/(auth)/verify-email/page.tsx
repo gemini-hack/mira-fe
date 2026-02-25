@@ -2,7 +2,11 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import {
+  ShieldCheckIcon,
+  ShieldWarningIcon as ShieldAlert,
+  CircleNotchIcon as Loader2,
+} from "@phosphor-icons/react";
 import AuthLayout from "@/components/auth/auth-layout";
 import Button from "@/components/ui/button";
 import { authApi } from "@/app/lib/api/auth";
@@ -55,7 +59,7 @@ function VerifyEmailContent() {
         {status === "loading" && (
           <div className="flex flex-col items-center md:items-start gap-4 animate-pulse">
             <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mb-2">
-              <Loader2 size={32} className="animate-spin" />
+              <Loader2 size={32} weight="bold" className="animate-spin" />
             </div>
             <p className="text-neutral-900 font-bold uppercase tracking-widest text-xs">
               Verifying your email...
@@ -66,7 +70,7 @@ function VerifyEmailContent() {
         {status === "success" && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="w-16 h-16 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center mb-6 border border-green-100">
-              <ShieldCheck size={32} />
+              <ShieldCheckIcon size={32} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-neutral-900 mb-2">
               Success!
@@ -81,7 +85,7 @@ function VerifyEmailContent() {
         {status === "failed" && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 w-full">
             <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-6 border border-red-100">
-              <ShieldAlert size={32} />
+              <ShieldAlert size={32} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-neutral-900 mb-2">
               Verification Failed

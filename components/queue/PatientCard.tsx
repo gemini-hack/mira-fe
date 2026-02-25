@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { ChevronRight, Clock, MessageSquareOff } from "lucide-react";
+import {
+  CaretRightIcon as ChevronRight,
+  ClockIcon,
+} from "@phosphor-icons/react";
 
 interface PatientCardProps {
   name: string;
@@ -23,13 +26,13 @@ export default function PatientCard({
   const isHigh = priority === "High Priority";
 
   return (
-    <div className="bg-white border border-gray-100 rounded-[20px] p-5 flex justify-between items-center hover:shadow-md transition-shadow cursor-pointer group">
+    <div className="bg-white border border-gray-200 rounded-[20px] p-5 flex justify-between items-center transition-all cursor-pointer group">
       <div className="space-y-3 flex-1">
         <div className="flex items-center gap-3">
-          <h4 className="font-bold text-[#111827] text-base">{name}</h4>
+          <h4 className="font-medium text-[#111827] text-[13px]">{name}</h4>
           <span className="text-xs text-[#9CA3AF] font-medium">Age {age}</span>
           <span
-            className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+            className={`px-3 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider ${
               isHigh
                 ? "bg-[#FEE2E2] text-[#EF4444]"
                 : "bg-[#FEF3C7] text-[#D97706]"
@@ -43,11 +46,10 @@ export default function PatientCard({
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF] font-medium">
-            <Clock size={14} />
+            <ClockIcon size={14} weight="duotone" />
             Last contact {lastContact}
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF] font-medium">
-            <MessageSquareOff size={14} />
             {reason}
           </div>
         </div>
@@ -55,6 +57,7 @@ export default function PatientCard({
 
       <ChevronRight
         size={20}
+        weight="bold"
         className="text-[#D1D5DB] group-hover:text-[#1A237E] transition-colors"
       />
     </div>

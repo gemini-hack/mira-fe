@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       <div className="absolute inset-0 bg-grid z-0 pointer-events-none h-full w-full" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[hsl(199,89%,60%)]/20 blur-[120px] rounded-full z-0 pointer-events-none" />
       {/* Central Large Card */}
-      <div className="relative z-10 w-full max-w-6xl bg-white rounded-[32px] shadow-2xl shadow-neutral-200/50 border border-neutral-100 flex flex-col md:flex-row h-auto md:h-[min(800px,90vh)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-6xl bg-white rounded-[32px] border border-gray-200 flex flex-col md:flex-row h-auto md:h-[min(800px,90vh)] overflow-hidden">
         {/* Left Side: Form Area */}
         <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col relative">
           {/* Logo */}
@@ -46,7 +46,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           <div className="absolute inset-0 bg-[hsl(199,89%,60%)]/20 blur-[120px]" />
 
           <div className="relative z-10 text-center max-w-md">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 mb-6 leading-[1.1]">
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-neutral-900 mb-6 leading-[1.1]">
               Smarter decisions for{" "}
               <span className="text-blue-600">better care</span> outcome.
             </h2>
@@ -64,7 +64,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
 
               {/* Floating mini icons */}
               <div
-                className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-neutral-50 animate-float"
+                className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-200 animate-float"
                 style={{ animationDelay: "0s" }}
               >
                 <Icon
@@ -74,7 +74,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 />
               </div>
               <div
-                className="absolute top-[75%] left-[93.3%] -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-neutral-50 animate-float"
+                className="absolute top-[75%] left-[93.3%] -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-200 animate-float"
                 style={{ animationDelay: "1s" }}
               >
                 <Icon
@@ -84,7 +84,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 />
               </div>
               <div
-                className="absolute top-[75%] left-[6.7%] -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-neutral-50 animate-float"
+                className="absolute top-[75%] left-[6.7%] -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-200 animate-float"
                 style={{ animationDelay: "2s" }}
               >
                 <Icon

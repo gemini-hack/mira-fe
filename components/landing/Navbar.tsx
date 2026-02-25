@@ -8,7 +8,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link
-            href="#"
+            href="/"
             className="text-xl font-semibold tracking-tighter flex items-center gap-1"
           >
             Mira
@@ -21,18 +21,6 @@ export default function Navbar() {
             >
               Features
             </Link>
-            <Link
-              href="#use-cases"
-              className="hover:text-neutral-900 transition-colors"
-            >
-              Use Cases
-            </Link>
-            <Link
-              href="#pricing"
-              className="hover:text-neutral-900 transition-colors"
-            >
-              Pricing
-            </Link>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -44,7 +32,7 @@ export default function Navbar() {
           </Link>
           <Link
             href="/signup"
-            className="text-sm font-semibold bg-neutral-900 text-white px-4 py-2 rounded-lg hover:bg-neutral-800 transition-colors shadow-sm"
+            className="text-sm font-semibold bg-neutral-900 text-white px-4 py-2 rounded-lg hover:bg-neutral-800 transition-colors border border-neutral-900"
           >
             Sign Up
           </Link>

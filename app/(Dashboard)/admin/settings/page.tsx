@@ -8,21 +8,24 @@ import {
   AgentSettings,
 } from "@/app/lib/api/settings";
 import {
-  Phone,
-  Bot,
-  Loader2,
-  X,
-  Hash,
-  ShieldAlert,
-  Plus,
-  Save,
-  RotateCcw,
-  Search,
-} from "lucide-react";
+  PhoneIcon,
+  RobotIcon as BotIcon,
+  CircleNotchIcon as Loader2Icon,
+  XIcon,
+  HashIcon,
+  ShieldWarningIcon as ShieldAlertIcon,
+  PlusIcon,
+  FloppyDiskIcon as SaveIcon,
+  ArrowCounterClockwiseIcon as RotateCcwIcon,
+  MagnifyingGlassIcon as SearchIcon,
+  CalendarIcon,
+} from "@phosphor-icons/react";
 import Button from "@/components/ui/button";
 import CustomToast, { ToastType } from "@/components/ui/custom-toast";
+import CalendarIntegrationTab from "@/components/settings/CalendarIntegrationTab";
+import { Select } from "@/components/ui/select";
 
-type TabType = "agent" | "phone";
+type TabType = "agent" | "phone" | "calendar";
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
@@ -137,7 +140,11 @@ export default function SettingsPage() {
   if (loadingAgent || loadingPhone) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="animate-spin text-indigo-600" size={32} />
+        <Loader2Icon
+          className="animate-spin text-indigo-600"
+          size={32}
+          weight="bold"
+        />
       </div>
     );
   }
@@ -153,8 +160,10 @@ export default function SettingsPage() {
 
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A237E]">Settings</h1>
-          <p className="text-gray-500">
+          <h1 className="text-[28px] font-semibold text-black tracking-tight">
+            Settings
+          </h1>
+          <p className="text-gray-400 text-[13px] font-medium font-sans">
             Configure MIRA&apos;s identity and connectivity.
           </p>
         </div>
@@ -167,21 +176,26 @@ export default function SettingsPage() {
               onClick={() => resetAgentMutation.mutate()}
               disabled={resetAgentMutation.isPending}
             >
-              <RotateCcw
+              <RotateCcwIcon
                 size={16}
+                weight="bold"
                 className={`mr-2 ${resetAgentMutation.isPending ? "animate-spin" : ""}`}
               />
               Reset
             </Button>
             <Button
-              className="bg-[#1A237E] hover:bg-indigo-900 shadow-lg disabled:opacity-50 rounded-xl px-6"
+              className="bg-[#1A237E] hover:bg-indigo-900 disabled:opacity-50 rounded-xl px-6 border border-indigo-950"
               disabled={!hasChanges || updateAgentMutation.isPending}
               onClick={() => updateAgentMutation.mutate(agentForm)}
             >
               {updateAgentMutation.isPending ? (
-                <Loader2 size={16} className="animate-spin mr-2" />
+                <Loader2Icon
+                  size={16}
+                  weight="bold"
+                  className="animate-spin mr-2"
+                />
               ) : (
-                <Save size={16} className="mr-2" />
+                <SaveIcon size={16} weight="duotone" className="mr-2" />
               )}
               Save Changes
             </Button>
@@ -192,8 +206,9 @@ export default function SettingsPage() {
       {/* Tabs */}
       <div className="flex gap-8 border-b border-gray-100">
         {[
-          { id: "agent", label: "AI Agent (MIRA)", icon: Bot },
-          { id: "phone", label: "Telephony", icon: Phone },
+          { id: "agent", label: "AI Agent (MIRA)", icon: BotIcon },
+          { id: "phone", label: "Telephony", icon: PhoneIcon },
+          { id: "calendar", label: "Calendar", icon: CalendarIcon },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -204,7 +219,7 @@ export default function SettingsPage() {
                 : "border-transparent text-gray-400 hover:text-gray-600"
             }`}
           >
-            <tab.icon size={18} />
+            <tab.icon size={18} weight="duotone" />
             {tab.label}
           </button>
         ))}
@@ -212,10 +227,10 @@ export default function SettingsPage() {
 
       {/* AGENT PANEL */}
       {activeTab === "agent" && agentData && (
-        <div className="bg-white rounded-4xl border border-gray-100 p-8 shadow-sm space-y-8 animate-in fade-in zoom-in-95">
+        <div className="bg-white rounded-4xl border border-gray-200 p-8 space-y-8 animate-in fade-in zoom-in-95">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-widest text-gray-400 px-1">
+              <label className="text-xs font-semibold uppercase tracking-widest text-gray-400 px-1">
                 Identity Name
               </label>
               <input
@@ -223,31 +238,31 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setAgentForm({ ...agentForm, agent_name: e.target.value })
                 }
-                className="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 shadow-inner"
+                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-widest text-gray-400 px-1">
+              <label className="text-xs font-semibold uppercase tracking-widest text-gray-400 px-1">
                 Vocal Persona
               </label>
-              <select
+              <Select
+                options={agentData.available_voice_styles.map(
+                  (style: string) => ({
+                    label: style.charAt(0).toUpperCase() + style.slice(1),
+                    value: style,
+                  })
+                )}
                 value={agentForm.voice_style ?? ""}
-                onChange={(e) =>
-                  setAgentForm({ ...agentForm, voice_style: e.target.value })
+                onChange={(val) =>
+                  setAgentForm({ ...agentForm, voice_style: val })
                 }
-                className="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 appearance-none shadow-inner"
-              >
-                {agentData.available_voice_styles.map((style: string) => (
-                  <option key={style} value={style}>
-                    {style.charAt(0).toUpperCase() + style.slice(1)}
-                  </option>
-                ))}
-              </select>
+                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-black cursor-pointer flex justify-between items-center transition-all outline-none"
+              />
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-widest text-gray-400 px-1 flex items-center gap-2">
+            <label className="text-xs font-semibold uppercase tracking-widest text-gray-400 px-1 flex items-center gap-2">
               Initial Greeting
             </label>
             <textarea
@@ -256,7 +271,7 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setAgentForm({ ...agentForm, greeting: e.target.value })
               }
-              className="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 shadow-inner resize-none font-medium"
+              className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 resize-none font-medium"
               placeholder="How should MIRA introduce itself?"
             />
           </div>
@@ -270,13 +285,13 @@ export default function SettingsPage() {
             {/* Main Content Column */}
             <div className="lg:col-span-2 space-y-6">
               {/* Active Number Status */}
-              <div className="bg-white rounded-4xl border border-gray-100 p-8 shadow-sm">
+              <div className="bg-white rounded-4xl border border-gray-200 p-8">
                 <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-lg font-bold text-gray-900">
+                  <h3 className="text-lg font-semibold text-gray-900">
                     Active Number
                   </h3>
                   <div
-                    className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${phoneStatus?.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}
+                    className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase ${phoneStatus?.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}
                   >
                     {phoneStatus?.status || "Inactive"}
                   </div>
@@ -285,11 +300,11 @@ export default function SettingsPage() {
                 {phoneStatus?.phone_number ? (
                   <div className="flex items-center justify-between p-6 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
                     <div className="flex items-center gap-4">
-                      <div className="bg-white p-3 rounded-2xl shadow-sm text-indigo-600">
-                        <Hash size={24} />
+                      <div className="bg-white p-3 rounded-2xl border border-gray-200 text-indigo-600">
+                        <HashIcon size={24} weight="duotone" />
                       </div>
                       <div>
-                        <p className="text-2xl font-mono font-bold text-gray-900">
+                        <p className="text-2xl font-mono font-semibold text-gray-900">
                           {phoneStatus.phone_number}
                         </p>
                         <p className="text-xs text-gray-400">
@@ -307,7 +322,11 @@ export default function SettingsPage() {
                       disabled={disablePhoneMutation.isPending}
                     >
                       {disablePhoneMutation.isPending ? (
-                        <Loader2 className="animate-spin" size={16} />
+                        <Loader2Icon
+                          className="animate-spin"
+                          size={16}
+                          weight="bold"
+                        />
                       ) : (
                         "Disable Line"
                       )}
@@ -322,26 +341,31 @@ export default function SettingsPage() {
                       onClick={() => setIsProvisionModalOpen(true)}
                       className="bg-[#1A237E] rounded-xl"
                     >
-                      <Plus size={18} className="mr-2" /> Direct Provision
+                      <PlusIcon size={18} weight="bold" className="mr-2" />{" "}
+                      Direct Provision
                     </Button>
                   </div>
                 )}
               </div>
 
               {/* Inline Search / Browse Numbers */}
-              <div className="bg-white rounded-4xl border border-gray-100 p-8 shadow-sm space-y-6">
+              <div className="bg-white rounded-4xl border border-gray-200 p-8 space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <h3 className="text-lg font-bold text-gray-900">
+                  <h3 className="text-lg font-semibold text-gray-900">
                     Available Numbers
                   </h3>
                   <div className="flex items-center gap-2 bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
-                    <Search size={16} className="text-gray-400 ml-2" />
+                    <SearchIcon
+                      size={16}
+                      weight="bold"
+                      className="text-gray-400 ml-2"
+                    />
                     <input
                       maxLength={3}
                       value={areaCode}
                       onChange={(e) => setAreaCode(e.target.value)}
                       placeholder="Area Code (e.g. 212)"
-                      className="w-40 p-2 bg-white rounded-xl border-none shadow-sm text-sm font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 placeholder:text-gray-300"
+                      className="w-40 p-2 bg-white rounded-xl border border-gray-200 text-sm font-semibold text-indigo-600 focus:ring-2 focus:ring-indigo-500 placeholder:text-gray-300"
                     />
                   </div>
                 </div>
@@ -349,7 +373,10 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-100 overflow-y-auto pr-2 custom-scrollbar">
                   {isSearching ? (
                     <div className="col-span-full py-12 flex flex-col items-center text-gray-400">
-                      <Loader2 className="animate-spin mb-2" />
+                      <Loader2Icon
+                        className="animate-spin mb-2"
+                        weight="bold"
+                      />
                       <p className="text-xs">Searching carrier network...</p>
                     </div>
                   ) : availableNumbers?.numbers.length ? (
@@ -359,7 +386,7 @@ export default function SettingsPage() {
                         className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-transparent hover:border-indigo-100 transition-all group"
                       >
                         <div>
-                          <p className="font-bold text-gray-900 font-mono">
+                          <p className="font-semibold text-gray-900 font-mono">
                             {num.friendly_name}
                           </p>
                           <p className="text-[10px] text-gray-400 uppercase tracking-tighter">
@@ -368,7 +395,7 @@ export default function SettingsPage() {
                         </div>
                         <Button
                           size="sm"
-                          className="bg-white text-[#1A237E] border border-gray-200 hover:bg-[#1A237E] hover:text-white shadow-sm font-bold"
+                          className="bg-white text-[#1A237E] border border-gray-200 hover:bg-[#1A237E] hover:text-white font-semibold"
                           onClick={() =>
                             provisionMutation.mutate(num.phone_number)
                           }
@@ -381,7 +408,7 @@ export default function SettingsPage() {
                   ) : (
                     <div className="col-span-full py-12 text-center border-2 border-dashed border-gray-50 rounded-3xl">
                       <div className="bg-gray-100 inline-block p-4 rounded-full mb-3 text-gray-300">
-                        <Phone size={32} />
+                        <PhoneIcon size={32} weight="duotone" />
                       </div>
                       <p className="text-gray-400 text-sm">
                         Enter a 3-digit area code above to browse available
@@ -397,9 +424,15 @@ export default function SettingsPage() {
             <div className="space-y-6">
               <div className="bg-[#1A237E] rounded-4xl p-8 text-white flex flex-col min-h-87.5">
                 <div className="bg-indigo-400/20 w-fit p-3 rounded-2xl mb-6">
-                  <ShieldAlert className="text-indigo-200" size={32} />
+                  <ShieldAlertIcon
+                    className="text-indigo-200"
+                    size={32}
+                    weight="duotone"
+                  />
                 </div>
-                <h4 className="text-xl font-bold mb-4">Telephony Security</h4>
+                <h4 className="text-xl font-semibold mb-4">
+                  Telephony Security
+                </h4>
                 <p className="text-indigo-100 text-sm leading-relaxed">
                   MIRA handles voice signaling via secure SIP trunks. Your
                   encryption keys and keystore certificates are stored in:
@@ -408,7 +441,7 @@ export default function SettingsPage() {
                   ~/MiraAI/secret/keystore.jks
                 </div>
                 <div className="mt-auto pt-6 border-t border-indigo-400/30">
-                  <p className="text-[10px] uppercase tracking-widest text-indigo-300 font-bold">
+                  <p className="text-[10px] uppercase tracking-widest text-indigo-300 font-semibold">
                     Privacy Standard
                   </p>
                   <p className="text-xs text-indigo-200 font-medium">
@@ -421,17 +454,22 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {/* CALENDAR PANEL */}
+      {activeTab === "calendar" && <CalendarIntegrationTab />}
+
       {/* Manual Provision Modal (Fallback) */}
       {isProvisionModalOpen && (
         <div className="fixed inset-0 z-110 flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-          <div className="bg-white rounded-[40px] w-full max-w-xl overflow-hidden shadow-2xl">
+          <div className="bg-white rounded-[40px] w-full max-w-xl overflow-hidden border border-gray-200">
             <div className="p-6 border-b border-gray-50 flex justify-between items-center">
-              <h3 className="font-bold text-[#1A237E]">Direct Provisioning</h3>
+              <h3 className="font-semibold text-[#1A237E]">
+                Direct Provisioning
+              </h3>
               <button
                 onClick={() => setIsProvisionModalOpen(false)}
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
               >
-                <X size={20} />
+                <XIcon size={20} weight="bold" />
               </button>
             </div>
             <div className="p-8 space-y-6">
@@ -439,18 +477,18 @@ export default function SettingsPage() {
                 Enter a specific E.164 formatted number you wish to provision.
               </p>
               <input
-                className="w-full p-5 bg-gray-50 rounded-2xl text-xl font-mono font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full p-5 bg-gray-50 rounded-2xl text-xl font-mono font-semibold focus:ring-2 focus:ring-indigo-500 outline-none"
                 placeholder="+1..."
                 value={targetNumber}
                 onChange={(e) => setTargetNumber(e.target.value)}
               />
               <Button
-                className="w-full py-6 bg-[#1A237E] text-lg font-bold shadow-xl"
+                className="w-full py-6 bg-[#1A237E] text-lg font-semibold"
                 onClick={() => provisionMutation.mutate(targetNumber)}
                 disabled={provisionMutation.isPending}
               >
                 {provisionMutation.isPending ? (
-                  <Loader2 className="animate-spin mr-2" />
+                  <Loader2Icon className="animate-spin mr-2" weight="bold" />
                 ) : (
                   "Verify & Provision"
                 )}

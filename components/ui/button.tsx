@@ -22,11 +22,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center rounded-[20px] font-bold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+      "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
       primary:
-        "bg-neutral-900 text-white hover:bg-neutral-800 focus:ring-neutral-900",
+        "bg-neutral-900 text-white hover:bg-neutral-800 focus:ring-neutral-900 border border-neutral-900",
       secondary:
         "bg-neutral-100 text-neutral-900 hover:bg-neutral-200 focus:ring-neutral-300",
       ghost:
@@ -34,13 +34,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         "bg-transparent border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus:ring-neutral-200",
       brand:
-        "bg-bio-blue text-neutral-900 hover:bg-[hsl(199,89%,60%)] focus:ring-bio-blue shadow-lg shadow-bio-blue/20",
+        "bg-bio-blue text-neutral-900 hover:bg-[hsl(199,89%,60%)] focus:ring-bio-blue border border-bio-blue",
     };
 
     const sizes = {
       sm: "px-4 py-2 text-xs rounded-lg",
-      md: "px-6 py-3 text-sm rounded-xl",
-      lg: "px-8 py-4 text-base rounded-xl",
+      md: "px-6 py-3 text-sm rounded-lg",
+      lg: "px-8 py-4 text-base rounded-lg",
     };
 
     return (

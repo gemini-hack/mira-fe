@@ -3,21 +3,22 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  X,
-  User,
-  CheckCircle2,
-  AlertCircle,
-  Trash2,
-  Loader2,
-  FileEdit,
-  ArrowLeft,
-  Save,
-} from "lucide-react";
+  XIcon,
+  UserIcon,
+  CheckCircleIcon,
+  WarningCircleIcon as AlertCircle,
+  TrashIcon,
+  CircleNotchIcon as Loader2,
+  PencilSimpleLineIcon as FileEdit,
+  CaretLeftIcon as ArrowLeft,
+  FloppyDiskIcon as Save,
+} from "@phosphor-icons/react";
 import {
   appointmentsApi,
   CreateAppointmentDTO,
 } from "@/app/lib/api/appointments";
 import { workersApi, Worker, WorkersListResponse } from "@/app/lib/api/workers";
+import { Select } from "@/components/ui/select";
 
 interface AppointmentDetailsModalProps {
   appointmentId: string | null;
@@ -120,73 +121,75 @@ export default function AppointmentDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg bg-white rounded-4xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div className="relative w-full max-w-lg bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in zoom-in duration-200">
         {/* Header */}
-        <div className="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+        <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
           <div className="flex items-center gap-3">
             {isEditing && (
               <button
                 onClick={() => setIsEditing(false)}
-                className="p-2 hover:bg-gray-200 rounded-full transition-colors"
+                className="p-1.5 hover:bg-white rounded-lg transition-colors border border-transparent hover:border-gray-200 text-gray-500"
               >
-                <ArrowLeft size={20} className="text-gray-600" />
+                <ArrowLeft size={18} weight="bold" />
               </button>
             )}
             <div>
-              <h2 className="text-xl font-black text-[#1A237E]">
+              <h2 className="text-xl font-semibold text-gray-900">
                 {isEditing ? "Edit Appointment" : "Appointment Details"}
               </h2>
-              <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold">
-                ID: {appointmentId.split("-")[0]}...
+              <p className="text-[11px] text-gray-400 font-medium font-mono mt-0.5">
+                ID: {appointmentId.split("-")[0]}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-200 rounded-full transition-colors"
+            className="p-2 hover:bg-white rounded-lg transition-colors border border-transparent hover:border-gray-200 text-gray-400 hover:text-gray-600"
           >
-            <X size={24} className="text-gray-400" />
+            <XIcon size={20} weight="bold" />
           </button>
         </div>
 
         {isLoading ? (
           <div className="p-20 flex flex-col items-center justify-center">
-            <Loader2 className="animate-spin text-blue-600" size={32} />
+            <Loader2
+              className="animate-spin text-blue-600"
+              size={32}
+              weight="bold"
+            />
           </div>
         ) : appointment ? (
-          <div className="p-8">
+          <div className="p-6">
             {isEditing ? (
               /* EDIT MODE FORM */
               <form onSubmit={handleUpdateSubmit} className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-gray-400 uppercase">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 ml-1">
                     Provider
                   </label>
-                  <select
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                  <Select
+                    options={[
+                      { label: "Select a provider", value: "" },
+                      ...workersList.map((w: Worker) => ({
+                        label: `${w.first_name} ${w.last_name}`,
+                        value: w.id,
+                      })),
+                    ]}
                     value={formData.provider_id || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, provider_id: e.target.value })
+                    onChange={(val) =>
+                      setFormData({ ...formData, provider_id: val })
                     }
-                  >
-                    <option value="" disabled>
-                      Select a provider
-                    </option>
-                    {workersList.map((w: Worker) => (
-                      <option key={w.id} value={w.id}>
-                        {w.first_name} {w.last_name}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full bg-gray-50 hover:bg-gray-50/80 border border-gray-200 text-gray-700 text-sm font-medium rounded-lg px-3 py-3 focus:ring-2 focus:ring-gray-200 focus:border-gray-900 transition-all cursor-pointer outline-none flex items-center justify-between"
+                  />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-gray-400 uppercase">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 ml-1">
                     Scheduled Time
                   </label>
                   <input
                     type="datetime-local"
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-3 bg-gray-50 hover:bg-gray-50/80 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none text-sm transition-all text-gray-700"
                     value={formData.scheduled_time || ""}
                     onChange={(e) =>
                       setFormData({
@@ -198,34 +201,33 @@ export default function AppointmentDetailsModal({
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 ml-1">
                       Visit Mode
                     </label>
-                    <select
-                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+                    <Select
+                      options={[
+                        { label: "In Person", value: "in_person" },
+                        { label: "Telehealth", value: "telehealth" },
+                      ]}
                       value={formData.visit_mode || "in_person"}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setFormData({
                           ...formData,
-                          visit_mode: e.target.value as
-                            | "in_person"
-                            | "telehealth",
+                          visit_mode: val as "in_person" | "telehealth",
                         })
                       }
-                    >
-                      <option value="in_person">In Person</option>
-                      <option value="telehealth">Telehealth</option>
-                    </select>
+                      className="w-full bg-gray-50 hover:bg-gray-50/80 border border-gray-200 text-gray-700 text-sm font-medium rounded-lg px-3 py-3 focus:ring-2 focus:ring-gray-200 focus:border-gray-900 transition-all cursor-pointer outline-none flex items-center justify-between"
+                    />
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 ml-1">
                       Type
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. Checkup"
-                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+                      className="w-full p-3 bg-gray-50 hover:bg-gray-50/80 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                       value={formData.appointment_type || ""}
                       onChange={(e) =>
                         setFormData({
@@ -237,23 +239,27 @@ export default function AppointmentDetailsModal({
                   </div>
                 </div>
 
-                <div className="pt-6 flex gap-3">
+                <div className="pt-4 flex gap-3">
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="flex-1 py-3 font-bold text-gray-500 bg-gray-100 rounded-2xl hover:bg-gray-200 transition-colors"
+                    className="flex-1 py-3 font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={updateMutation.isPending}
-                    className="flex-1 py-3 bg-[#1A237E] text-white font-bold rounded-2xl flex items-center justify-center gap-2 hover:bg-[#283593] transition-all"
+                    className="flex-1 py-3 bg-[#1A237E] text-white font-medium rounded-lg flex items-center justify-center gap-2 hover:bg-[#1A237E]/90 transition-all shadow-md shadow-blue-900/10"
                   >
                     {updateMutation.isPending ? (
-                      <Loader2 className="animate-spin" size={18} />
+                      <Loader2
+                        className="animate-spin"
+                        size={18}
+                        weight="bold"
+                      />
                     ) : (
-                      <Save size={18} />
+                      <Save size={18} weight="duotone" />
                     )}
                     Save Changes
                   </button>
@@ -262,59 +268,113 @@ export default function AppointmentDetailsModal({
             ) : (
               /* VIEW MODE DISPLAY */
               <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase flex items-center gap-1">
-                      <User size={12} /> Patient
-                    </label>
-                    <p className="font-bold text-gray-900">
+                {/* Header Info: Type & ID */}
+                <div className="border-b border-gray-100 pb-5 mb-2">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                    {appointment.appointment_type || "General Appointment"}
+                  </h3>
+                  <div className="flex flex-wrap gap-3 text-xs font-medium text-gray-500">
+                    <span className="flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md border border-blue-100">
+                      <UserIcon size={14} weight="duotone" />
                       {appointment.patient_name}
-                    </p>
+                    </span>
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gray-100 bg-gray-50 text-gray-600 font-mono">
+                      ID: {appointment.patient_id}
+                    </span>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase flex items-center gap-1">
-                      <CheckCircle2 size={12} /> Status
+                </div>
+
+                {/* Status & Visit Mode */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-3.5 bg-gray-50/50 rounded-xl border border-gray-100">
+                    <label className="text-[10px] font-semibold text-gray-400 uppercase flex items-center gap-1.5 mb-1.5 tracking-wider">
+                      <CheckCircleIcon size={12} weight="duotone" /> Status
                     </label>
                     <span
-                      className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase ${
+                      className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border uppercase tracking-wide ${
                         appointment.status === "scheduled"
-                          ? "bg-blue-50 text-blue-600 border-blue-100"
-                          : "bg-green-50 text-green-600 border-green-100"
+                          ? "bg-blue-100/50 text-blue-700 border-blue-200"
+                          : appointment.status === "completed"
+                            ? "bg-green-100/50 text-green-700 border-green-200"
+                            : "bg-gray-100 text-gray-700 border-gray-200"
                       }`}
                     >
                       {appointment.status}
                     </span>
                   </div>
+                  <div className="p-3.5 bg-gray-50/50 rounded-xl border border-gray-100">
+                    <label className="text-[10px] font-semibold text-gray-400 uppercase flex items-center gap-1.5 mb-1.5 tracking-wider">
+                      Visit Mode
+                    </label>
+                    <span className="font-semibold text-gray-700 text-sm capitalize flex items-center gap-2">
+                      {appointment.visit_mode === "telehealth" ? (
+                        <div className="w-2 h-2 rounded-full bg-purple-500" />
+                      ) : (
+                        <div className="w-2 h-2 rounded-full bg-orange-500" />
+                      )}
+                      {appointment.visit_mode?.replace("_", " ") || "In Person"}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Date/Time Display */}
+                {/* Date/Time & Created At */}
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase">
-                      Date
+                    <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                      Scheduled For
                     </label>
-                    <p className="font-bold text-gray-900">
-                      {new Date(
-                        appointment.scheduled_time || ""
-                      ).toLocaleDateString()}
-                    </p>
+                    <div className="font-medium text-gray-900 text-sm">
+                      <div className="text-gray-600 mb-0.5">
+                        {new Date(
+                          appointment.scheduled_time || ""
+                        ).toLocaleDateString(undefined, {
+                          weekday: "short",
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </div>
+                      <div className="text-xl font-semibold text-[#1A237E]">
+                        {new Date(
+                          appointment.scheduled_time || ""
+                        ).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </div>
+                    </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase">
-                      Time
+                    <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                      Created On
                     </label>
-                    <p className="font-bold text-gray-900">
-                      {new Date(
-                        appointment.scheduled_time || ""
-                      ).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    <p className="font-medium text-gray-500 text-xs mt-1">
+                      {appointment.created_at
+                        ? new Date(
+                            appointment.created_at
+                          ).toLocaleDateString() +
+                          " at " +
+                          new Date(appointment.created_at).toLocaleTimeString(
+                            [],
+                            { hour: "2-digit", minute: "2-digit" }
+                          )
+                        : "N/A"}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-4 space-y-3">
+                {/* Notes */}
+                <div className="space-y-2">
+                  <label className="text-[10px] font-semibold text-gray-400 uppercase flex items-center gap-1.5 tracking-wider">
+                    Notes
+                  </label>
+                  <div className="p-4 bg-yellow-50/30 border border-yellow-100 rounded-lg text-sm text-gray-800 leading-relaxed font-medium">
+                    {appointment.notes ||
+                      "No notes provided for this appointment."}
+                  </div>
+                </div>
+
+                <div className="pt-4 space-y-3 border-t border-gray-100 mt-6">
                   {/* Status Change Buttons */}
                   <div className="grid grid-cols-2 gap-3">
                     <button
@@ -323,9 +383,9 @@ export default function AppointmentDetailsModal({
                         completeMutation.isPending ||
                         appointment.status === "completed"
                       }
-                      className="flex items-center justify-center gap-2 py-3 bg-green-600 text-white font-bold rounded-2xl hover:bg-green-700 transition-all disabled:opacity-50"
+                      className="flex items-center justify-center gap-2 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all shadow-sm shadow-green-900/10 disabled:opacity-50 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none"
                     >
-                      <CheckCircle2 size={18} /> Complete
+                      <CheckCircleIcon size={18} weight="bold" /> Complete
                     </button>
                     <button
                       onClick={() => noShowMutation.mutate()}
@@ -333,9 +393,9 @@ export default function AppointmentDetailsModal({
                         noShowMutation.isPending ||
                         appointment.status !== "scheduled"
                       }
-                      className="flex items-center justify-center gap-2 py-3 bg-orange-500 text-white font-bold rounded-2xl hover:bg-orange-600 transition-all disabled:opacity-50"
+                      className="flex items-center justify-center gap-2 py-3 bg-white border border-gray-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 font-semibold rounded-lg transition-all disabled:opacity-50 disabled:bg-gray-50 disabled:text-gray-400"
                     >
-                      <AlertCircle size={18} /> No Show
+                      <AlertCircle size={18} weight="bold" /> No Show
                     </button>
                   </div>
 
@@ -343,9 +403,9 @@ export default function AppointmentDetailsModal({
                   <div className="flex flex-col md:flex-row gap-3">
                     <button
                       onClick={handleEnableEditing}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-100 text-gray-600 font-bold rounded-2xl hover:bg-gray-200 transition-all"
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-white border border-gray-200 text-gray-600 font-medium rounded-lg hover:bg-gray-50 transition-all shadow-sm"
                     >
-                      <FileEdit size={18} /> Edit Details
+                      <FileEdit size={18} weight="bold" /> Edit Details
                     </button>
                     <button
                       onClick={() => {
@@ -353,9 +413,9 @@ export default function AppointmentDetailsModal({
                           cancelMutation.mutate();
                       }}
                       disabled={cancelMutation.isPending}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-red-50 text-red-600 font-bold rounded-2xl hover:bg-red-100 transition-all"
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-red-50 text-red-600 border border-red-100 font-medium rounded-lg hover:bg-red-100 transition-all"
                     >
-                      <Trash2 size={18} /> Cancel Visit
+                      <TrashIcon size={18} weight="bold" /> Cancel Visit
                     </button>
                   </div>
                 </div>

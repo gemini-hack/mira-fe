@@ -2,7 +2,7 @@
 
 import React, { useState, FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Mail, AlertCircle, ArrowLeft } from "lucide-react";
+import { Envelope, WarningCircle, ArrowLeft } from "@phosphor-icons/react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors mb-8"
           >
-            <ArrowLeft size={16} /> Back to Login
+            <ArrowLeft size={16} weight="duotone" /> Back to Login
           </Link>
 
           <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
@@ -68,8 +68,8 @@ export default function ForgotPasswordPage() {
 
         {isSubmitted ? (
           <div className="text-center md:text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="w-16 h-16 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center mx-auto md:mx-0 mb-6 shadow-sm border border-green-100 italic">
-              <Mail size={32} />
+            <div className="w-16 h-16 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center mx-auto md:mx-0 mb-6 border border-green-200 italic">
+              <Envelope size={32} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-neutral-900 mb-2">
               Check your email
@@ -111,13 +111,13 @@ export default function ForgotPasswordPage() {
                 setEmail(e.target.value);
                 if (error) setError("");
               }}
-              icon={<Mail size={18} />}
+              icon={<Envelope size={18} weight="duotone" />}
               error={error}
             />
 
             {forgotPasswordMutation.isError && !error && (
               <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-xs font-bold uppercase tracking-tight border border-red-100 italic">
-                <AlertCircle size={16} />
+                <WarningCircle size={16} weight="duotone" />
                 <p>{forgotPasswordMutation.error.message}</p>
               </div>
             )}

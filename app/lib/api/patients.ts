@@ -9,6 +9,7 @@ export interface AgentAction {
   action_type: string;
   status: "pending" | "executed" | "failed" | "cancelled";
   content: Record<string, unknown>;
+  description?: string;
   recipient: string;
   ai_reasoning: string;
   confidence_score: number;
@@ -96,7 +97,11 @@ export interface Patient {
   updated_at: string;
   hiv_profile?: HivProfile;
   hypertension_profile?: HypertensionProfile;
-  diabetes_profile?: DiabetesProfile;
+  condition_profile?: {
+    risk_factors?: Record<string, unknown>;
+    current_symptoms?: Record<string, unknown>;
+    treatment_plan?: Record<string, unknown>;
+  };
 }
 
 export interface CreatePatientDTO {
@@ -218,9 +223,24 @@ export const patientsApi = {
     return apiClient.post<Patient>("/patients", payload);
   },
 
-  listPatients: async (skip = 0, limit = 50): Promise<PatientsListResponse> => {
+  listPatients: async (
+    skip = 0,
+    limit = 50,
+    status?: string,
+    condition?: string,
+    search?: string
+  ): Promise<PatientsListResponse> => {
+    const params = new URLSearchParams({
+      skip: skip.toString(),
+      limit: limit.toString(),
+    });
+
+    if (status) params.append("status", status);
+    if (condition) params.append("condition", condition);
+    if (search) params.append("search", search);
+
     return apiClient.get<PatientsListResponse>(
-      `/patients?skip=${skip}&limit=${limit}`
+      `/patients?${params.toString()}`
     );
   },
 

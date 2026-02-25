@@ -5,7 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { authApi } from "@/app/lib/api/auth";
 import { useAuthStore } from "@/app/stores/auth-store";
-import { Lock, CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
+import {
+  LockIcon,
+  CheckCircleIcon,
+  WarningCircleIcon,
+  EyeIcon,
+  EyeSlashIcon,
+} from "@phosphor-icons/react";
 import Button from "@/components/ui/button";
 
 interface ApiError {
@@ -65,8 +71,12 @@ function InviteForm() {
   if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white p-8 rounded-4xl shadow-xl max-w-md w-full text-center">
-          <AlertCircle className="mx-auto text-red-500 mb-4" size={48} />
+        <div className="bg-white p-8 rounded-4xl border border-gray-200 max-w-md w-full text-center">
+          <WarningCircleIcon
+            weight="duotone"
+            className="mx-auto text-red-500 mb-4"
+            size={48}
+          />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             Invalid Link
           </h1>
@@ -80,10 +90,10 @@ function InviteForm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white p-10 rounded-4xl shadow-2xl max-w-md w-full animate-in fade-in zoom-in duration-500">
+      <div className="bg-white p-10 rounded-4xl border border-gray-200 max-w-md w-full animate-in fade-in zoom-in duration-500">
         <div className="text-center mb-10">
           <div className="w-16 h-16 bg-blue-50 text-[#1A237E] rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 size={32} />
+            <CheckCircleIcon size={32} weight="duotone" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             Setup Your Account
@@ -100,13 +110,14 @@ function InviteForm() {
               New Password
             </label>
             <div className="relative">
-              <Lock
+              <LockIcon
+                weight="duotone"
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
               <input
                 type={showPassword ? "text" : "password"}
-                className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-[#1A237E]/20 focus:border-[#1A237E] transition-all"
+                className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-[#1A237E]/20 focus:border-[#1A237E] transition-all"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -117,7 +128,11 @@ function InviteForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? (
+                  <EyeSlashIcon size={18} weight="duotone" />
+                ) : (
+                  <EyeIcon size={18} weight="duotone" />
+                )}
               </button>
             </div>
           </div>
@@ -127,13 +142,14 @@ function InviteForm() {
               Confirm Password
             </label>
             <div className="relative">
-              <Lock
+              <LockIcon
+                weight="duotone"
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
               />
               <input
                 type={showPassword ? "text" : "password"}
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-[#1A237E]/20 focus:border-[#1A237E] transition-all"
+                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-[#1A237E]/20 focus:border-[#1A237E] transition-all"
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -144,7 +160,7 @@ function InviteForm() {
 
           {(validationError || mutation.isError) && (
             <div className="flex items-center gap-2 p-4 bg-red-50 rounded-2xl text-red-500 text-sm font-medium animate-in slide-in-from-top-2">
-              <AlertCircle size={16} />
+              <WarningCircleIcon size={16} weight="duotone" />
               <p>
                 {validationError ||
                   (mutation.error as ApiError)?.message ||

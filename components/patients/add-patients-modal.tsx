@@ -2,13 +2,13 @@
 
 import React, { useState, useRef } from "react";
 import {
-  X,
-  Stethoscope,
-  ChevronRight,
-  Save,
-  Loader2,
-  UploadCloud,
-} from "lucide-react";
+  XIcon,
+  StethoscopeIcon,
+  CaretRightIcon as ChevronRightIcon,
+  FloppyDiskIcon as SaveIcon,
+  CircleNotchIcon as Loader2Icon,
+  CloudArrowUpIcon as UploadCloudIcon,
+} from "@phosphor-icons/react";
 import {
   patientsApi,
   CreatePatientDTO,
@@ -20,6 +20,7 @@ import {
 import Button from "@/components/ui/button";
 import AuthInput from "@/components/auth/auth-input";
 import { toast } from "sonner";
+import { Select } from "@/components/ui/select";
 
 /* -------------------- Type Definitions -------------------- */
 
@@ -197,10 +198,10 @@ export default function AddPatientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-[2.5rem] max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-[2.5rem] max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-gray-200 animate-in zoom-in-95 duration-200">
         <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-medium text-gray-900">
               Add New Patient
             </h2>
             <p className="text-sm text-gray-500 font-medium mt-1">
@@ -211,7 +212,7 @@ export default function AddPatientModal({
             onClick={onClose}
             className="p-2 hover:bg-white rounded-full transition-colors text-gray-400"
           >
-            <X size={24} />
+            <XIcon size={24} weight="bold" />
           </button>
         </div>
 
@@ -219,15 +220,19 @@ export default function AddPatientModal({
           {step === 1 && (
             <div className="space-y-6">
               <div className="p-6 bg-indigo-50/50 border-2 border-dashed border-indigo-200 rounded-4xl text-center space-y-3 transition-all hover:bg-indigo-50 hover:border-indigo-300">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm text-indigo-600">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto border border-gray-200 text-indigo-600">
                   {isIngesting ? (
-                    <Loader2 className="animate-spin" size={24} />
+                    <Loader2Icon
+                      className="animate-spin"
+                      size={24}
+                      weight="duotone"
+                    />
                   ) : (
-                    <UploadCloud size={24} />
+                    <UploadCloudIcon size={24} weight="duotone" />
                   )}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-indigo-900">
+                  <h4 className="text-sm font-medium text-indigo-900">
                     Scan Medical Document
                   </h4>
                   <p className="text-xs text-indigo-700/70 mt-1 leading-relaxed">
@@ -257,7 +262,7 @@ export default function AddPatientModal({
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-gray-100" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-bold text-gray-400 tracking-widest bg-white px-4">
+                <div className="relative flex justify-center text-[10px] uppercase font-medium text-gray-400 tracking-widest bg-white px-4">
                   Or manual entry
                 </div>
               </div>
@@ -294,15 +299,17 @@ export default function AddPatientModal({
 
           {step < totalSteps ? (
             <Button onClick={nextStep} className="px-8">
-              Next Step <ChevronRight size={18} className="ml-2" />
+              Next Step{" "}
+              <ChevronRightIcon size={18} weight="bold" className="ml-2" />
             </Button>
           ) : (
             <Button
               onClick={handleSubmit}
               isLoading={isSubmitting}
-              className="px-10 bg-green-600 text-white border-none"
+              className="px-10 bg-green-600 text-white border border-green-600"
             >
-              <Save size={18} className="mr-2" /> Complete Registration
+              <SaveIcon size={18} weight="duotone" className="mr-2" /> Complete
+              Registration
             </Button>
           )}
         </div>
@@ -349,23 +356,24 @@ function renderBasicInfo(data: FormState, setData: SetFormState) {
           required
         />
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+          <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">
             Gender
           </label>
-          <select
-            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
+          <Select
+            options={[
+              { label: "Male", value: "male" },
+              { label: "Female", value: "female" },
+              { label: "Other", value: "other" },
+            ]}
             value={data.gender || "male"}
-            onChange={(e) =>
+            onChange={(val) =>
               setData({
                 ...data,
-                gender: e.target.value as CreatePatientDTO["gender"],
+                gender: val as CreatePatientDTO["gender"],
               })
             }
-          >
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-            <option value="other">Other</option>
-          </select>
+            className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none cursor-pointer flex justify-between items-center"
+          />
         </div>
       </div>
       <AuthInput
@@ -387,27 +395,27 @@ function renderMedicalSelection(data: FormState, setData: SetFormState) {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+        <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">
           Primary Condition
         </label>
-        <select
-          className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
+        <Select
+          options={conditions.map((c) => ({
+            label: c,
+            value: c.toLowerCase(),
+          }))}
           value={data.primary_condition || "none"}
-          onChange={(e) =>
-            setData({ ...data, primary_condition: e.target.value })
-          }
-        >
-          {conditions.map((c) => (
-            <option key={c} value={c.toLowerCase()}>
-              {c}
-            </option>
-          ))}
-        </select>
+          onChange={(val) => setData({ ...data, primary_condition: val })}
+          className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none cursor-pointer flex justify-between items-center"
+        />
       </div>
       <div className="p-6 bg-blue-50/50 rounded-3xl border border-blue-100 flex items-start gap-4">
-        <Stethoscope className="text-blue-600 shrink-0" size={20} />
+        <StethoscopeIcon
+          className="text-blue-600 shrink-0"
+          size={20}
+          weight="duotone"
+        />
         <div>
-          <h4 className="font-bold text-blue-900 text-sm">
+          <h4 className="font-medium text-blue-900 text-sm">
             Condition-Specific Tracking
           </h4>
           <p className="text-xs text-blue-700/70 mt-1 leading-relaxed">
@@ -578,44 +586,46 @@ function renderContactPreferences(data: FormState, setData: SetFormState) {
       />
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+          <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">
             Contact Method
           </label>
-          <select
-            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
+          <Select
+            options={[
+              { label: "SMS", value: "sms" },
+              { label: "WhatsApp", value: "whatsapp" },
+              { label: "Voice Call", value: "call" },
+            ]}
             value={data.preferred_contact_method || "sms"}
-            onChange={(e) =>
+            onChange={(val) =>
               setData({
                 ...data,
-                preferred_contact_method: e.target
-                  .value as CreatePatientDTO["preferred_contact_method"],
+                preferred_contact_method:
+                  val as CreatePatientDTO["preferred_contact_method"],
               })
             }
-          >
-            <option value="sms">SMS</option>
-            <option value="whatsapp">WhatsApp</option>
-            <option value="call">Voice Call</option>
-          </select>
+            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none cursor-pointer flex justify-between items-center"
+          />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+          <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">
             Frequency
           </label>
-          <select
-            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
+          <Select
+            options={[
+              { label: "Daily", value: "daily" },
+              { label: "Weekly", value: "weekly" },
+              { label: "Monthly", value: "monthly" },
+            ]}
             value={data.monitoring_frequency || "weekly"}
-            onChange={(e) =>
+            onChange={(val) =>
               setData({
                 ...data,
-                monitoring_frequency: e.target
-                  .value as CreatePatientDTO["monitoring_frequency"],
+                monitoring_frequency:
+                  val as CreatePatientDTO["monitoring_frequency"],
               })
             }
-          >
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-          </select>
+            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none cursor-pointer flex justify-between items-center"
+          />
         </div>
       </div>
       <AuthInput

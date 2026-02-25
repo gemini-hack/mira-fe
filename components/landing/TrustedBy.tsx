@@ -1,53 +1,61 @@
 "use client";
 import React from "react";
-import { motion } from "framer-motion";
+import { Icon } from "@iconify/react";
+import Image from "next/image";
 
-export default function TrustedBy() {
+export default function TrustBar() {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="py-12 border-y border-neutral-200 bg-white"
-    >
-      <p className="text-center text-xs font-semibold text-neutral-400 uppercase tracking-widest mb-8">
-        Trusted by Healthcare Providers
-      </p>
-      <div className="relative flex overflow-x-hidden">
-        <div className="animate-marquee whitespace-nowrap flex items-center gap-16 px-8">
-          {[
-            "HEALTH PLUS",
-            "CARE CONNECT",
-            "MED LINK",
-            "VITALITY",
-            "NEXUS HEALTH",
-            "PRIME CARE",
-          ].map((brand, i) => (
-            <span
-              key={i}
-              className="text-xl font-semibold text-neutral-300 font-sans tracking-tight"
-            >
-              {brand}
-            </span>
-          ))}
-          {[
-            "HEALTH PLUS",
-            "CARE CONNECT",
-            "MED LINK",
-            "VITALITY",
-            "NEXUS HEALTH",
-            "PRIME CARE",
-          ].map((brand, i) => (
-            <span
-              key={`dup-${i}`}
-              className="text-xl font-semibold text-neutral-300 font-sans tracking-tight"
-            >
-              {brand}
-            </span>
-          ))}
+    <section className="py-10 border-y border-slate-100 bg-slate-50/50">
+      <div className="max-w-7xl mx-auto px-4 text-center">
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-6">
+          Integrates seamlessly with
+        </p>
+        <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-70 grayscale transition-all duration-300 hover:grayscale-0">
+          <div className="flex items-center gap-2">
+            <Icon
+              icon="simple-icons:whatsapp"
+              width="32"
+              className="text-[#25D366]"
+            />
+            <span className="font-semibold text-slate-700">WhatsApp</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Icon
+              icon="simple-icons:twilio"
+              width="32"
+              className="text-[#6559CC]"
+            />
+            <span className="font-semibold text-slate-700">Twilio</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Icon
+              icon="simple-icons:googlecalendar"
+              width="32"
+              className="text-[#4285F4]"
+            />
+            <span className="font-semibold text-slate-700">Calendar</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Image
+              src="/OpenMRS-logo-transparent-1.webp"
+              alt="OpenMRS"
+              width={100}
+              height={28}
+              className="h-[28px] w-auto object-contain"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Image
+              src="/lamislogo.9a0be624.png"
+              alt="Lamisplus"
+              width={100}
+              height={30}
+              className="h-[30px] w-auto object-contain"
+            />
+            <span className="font-semibold text-slate-700">Lamisplus</span>
+          </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react";
 
 interface StatProps {
   title: string;
@@ -46,16 +46,18 @@ export default function StatCard({
       }`}
     >
       <div className="flex justify-between items-start mb-4">
-        <span className="text-xs font-bold text-[#4B5563] uppercase tracking-wider">
+        <span className="text-[11px] font-medium text-[#4B5563] uppercase tracking-wider">
           {title}
         </span>
         <div className={isActive ? "text-[#4338CA]" : ""}>{icon}</div>
       </div>
       <div className="flex items-baseline justify-between">
-        <span className="text-[32px] font-bold text-[#111827]">{value}</span>
+        <span className="text-[32px] font-semibold text-[#111827]">
+          {value}
+        </span>
         {linkText && (
-          <button className="text-[10px] font-bold text-[#4338CA] flex items-center gap-1 hover:underline">
-            {linkText} <ChevronRight size={12} />
+          <button className="text-[10px] font-medium text-[#4338CA] flex items-center gap-1 hover:underline">
+            {linkText} <ChevronRightIcon size={12} weight="bold" />
           </button>
         )}
       </div>

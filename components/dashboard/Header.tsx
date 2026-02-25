@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Menu, Bell } from "lucide-react";
+import { ListIcon as MenuIcon } from "@phosphor-icons/react";
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -17,7 +17,7 @@ export default function Header({ onMenuClick, title, subtitle }: HeaderProps) {
             onClick={onMenuClick}
             className="lg:hidden p-2 hover:bg-neutral-100 rounded-lg text-neutral-600 transition-colors"
           >
-            <Menu size={20} />
+            <MenuIcon size={20} weight="duotone" />
           </button>
 
           <div className="hidden md:block">
@@ -31,12 +31,7 @@ export default function Header({ onMenuClick, title, subtitle }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="relative p-2 hover:bg-neutral-100 rounded-full transition-colors text-neutral-500">
-            <Bell size={20} />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-          </button>
-
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-neutral-200 to-neutral-300 border-2 border-white shadow-sm ring-1 ring-neutral-100" />
+          {/* Icons and avatar removed as per request for later implementation */}
         </div>
       </div>
     </header>

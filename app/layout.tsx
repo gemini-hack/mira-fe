@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lato } from "next/font/google";
 import "./globals.css";
+import "@livekit/components-styles";
 import Providers from "./Providers";
 
 const lato = Lato({
@@ -22,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className="scroll-smooth">
       <body className={`${lato.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>

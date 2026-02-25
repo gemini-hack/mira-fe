@@ -25,12 +25,12 @@ export default function ProtectedRoute({
   // Show loader while zustand is hydrating from localStorage
   if (!hasHydrated) {
     return (
-      <div className="min-h-screen bg-[#F8F9FC] flex flex-col items-center justify-center">
-        <div className="relative flex items-center justify-center">
-          <div className="h-12 w-12 rounded-full border-4 border-gray-200 border-t-[#1A237E] animate-spin" />
-          <div className="absolute text-[10px] font-bold text-[#1A237E]">M</div>
-        </div>
-        <p className="mt-4 text-sm font-medium text-gray-400 animate-pulse">
+      <div className="min-h-screen bg-[#F8F9FC] flex flex-col items-center justify-center gap-4">
+        {/* <div className="relative flex items-center justify-center w-10 h-10">
+          <div className="absolute inset-0 rounded-full border-2 border-indigo-100"></div>
+          <div className="absolute inset-0 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></div>
+        </div> */}
+        <p className="text-sm font-medium text-gray-500 animate-pulse">
           Loading session...
         </p>
       </div>
@@ -40,12 +40,12 @@ export default function ProtectedRoute({
   // Show loader while redirecting to login
   if (!user || !accessToken) {
     return (
-      <div className="min-h-screen bg-[#F8F9FC] flex flex-col items-center justify-center">
-        <div className="relative flex items-center justify-center">
-          <div className="h-12 w-12 rounded-full border-4 border-gray-200 border-t-[#1A237E] animate-spin" />
-          <div className="absolute text-[10px] font-bold text-[#1A237E]">M</div>
+      <div className="min-h-screen bg-[#F8F9FC] flex flex-col items-center justify-center gap-4">
+        <div className="relative flex items-center justify-center w-10 h-10">
+          <div className="absolute inset-0 rounded-full border-2 border-indigo-100" />
+          <div className="absolute inset-0 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
         </div>
-        <p className="mt-4 text-sm font-medium text-gray-400 animate-pulse">
+        <p className="text-sm font-medium text-gray-500 animate-pulse">
           Redirecting to login...
         </p>
       </div>

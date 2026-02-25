@@ -24,6 +24,7 @@ import {
   EhrConnectRequest,
   SyncRequest,
 } from "@/app/lib/api/ehr-integration";
+import { Select } from "@/components/ui/select";
 
 // Updated interface to match actual API response
 interface EhrStatusResponse {
@@ -206,10 +207,10 @@ export default function EHRIntegrationPage() {
 
       <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-3xl font-black tracking-tight mb-2">
+          <h1 className="text-[28px] font-semibold text-black tracking-tight">
             EHR Integration
           </h1>
-          <p className="text-gray-500">
+          <p className="text-gray-400 text-[13px] font-medium font-sans">
             Securely link your clinical database from your secret folder.
           </p>
         </div>
@@ -218,12 +219,12 @@ export default function EHRIntegrationPage() {
           {isConnected ? (
             <div className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full border border-green-200">
               <Power className="w-4 h-4" />
-              <span className="text-sm font-bold">Connected</span>
+              <span className="text-sm font-medium">Connected</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 bg-gray-100 text-gray-600 px-4 py-2 rounded-full border border-gray-200">
               <PowerOff className="w-4 h-4" />
-              <span className="text-sm font-bold">Not Connected</span>
+              <span className="text-sm font-medium">Not Connected</span>
             </div>
           )}
         </div>
@@ -236,7 +237,7 @@ export default function EHRIntegrationPage() {
         </div>
       )}
 
-      <div className="bg-white border border-gray-100 rounded-4xl p-8 shadow-sm">
+      <div className="bg-white border border-gray-200 rounded-4xl p-8">
         <div className="flex items-start justify-between relative z-10">
           <div className="flex gap-6 items-center">
             <div
@@ -247,7 +248,7 @@ export default function EHRIntegrationPage() {
               />
             </div>
             <div>
-              <h2 className="text-xl font-bold flex items-center gap-2">
+              <h2 className="text-xl font-semibold flex items-center gap-2">
                 {isConnected
                   ? `Connected: ${connectedSystem}`
                   : "No EHR Connected"}
@@ -268,7 +269,7 @@ export default function EHRIntegrationPage() {
               <button
                 onClick={() => setIsSyncModalOpen(true)}
                 disabled={syncing}
-                className="bg-black text-white px-8 py-3 rounded-full font-bold hover:bg-gray-800 transition-all flex items-center gap-2 disabled:opacity-50 shadow-xl"
+                className="bg-black text-white px-8 py-3 rounded-full font-medium hover:bg-gray-800 transition-all flex items-center gap-2 disabled:opacity-50 border border-gray-800"
               >
                 {syncing ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -280,7 +281,7 @@ export default function EHRIntegrationPage() {
             ) : (
               <button
                 onClick={() => setIsConnectModalOpen(true)}
-                className="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                className="bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition-all border border-blue-700"
               >
                 Setup Connection
               </button>
@@ -291,7 +292,7 @@ export default function EHRIntegrationPage() {
 
       {flaggedIssues.length > 0 && (
         <div className="bg-amber-50 border border-amber-100 rounded-3xl p-6 space-y-4 animate-in fade-in slide-in-from-top-4">
-          <h3 className="font-bold text-amber-900 flex items-center gap-2">
+          <h3 className="font-semibold text-amber-900 flex items-center gap-2">
             <AlertCircle className="w-5 h-5" /> Flagged Clinical Issues
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -309,7 +310,7 @@ export default function EHRIntegrationPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-gray-50/50 border border-gray-100 rounded-4xl p-8">
-          <h3 className="font-bold mb-6 flex items-center gap-2 text-gray-700">
+          <h3 className="font-semibold mb-6 flex items-center gap-2 text-gray-700">
             <Database className="w-5 h-5" />
             Supported Systems
           </h3>
@@ -323,7 +324,9 @@ export default function EHRIntegrationPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-bold text-gray-900">{sys.name}</h4>
+                        <h4 className="font-medium text-gray-900">
+                          {sys.name}
+                        </h4>
                         <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-medium">
                           {sys.database_type}
                         </span>
@@ -351,7 +354,9 @@ export default function EHRIntegrationPage() {
 
         <div className="bg-blue-600 rounded-4xl p-8 text-white relative overflow-hidden">
           <ShieldCheck className="w-12 h-12 mb-6 opacity-80" />
-          <h3 className="text-xl font-bold mb-3">Enterprise Grade Security</h3>
+          <h3 className="text-xl font-semibold mb-3">
+            Enterprise Grade Security
+          </h3>
           <p className="text-blue-100 text-sm leading-relaxed mb-6">
             All data transfers are HIPAA compliant and encrypted using AES-256
             at rest. We never store your EHR master credentials in our database.
@@ -383,7 +388,7 @@ export default function EHRIntegrationPage() {
             className="absolute inset-0 bg-black/40 backdrop-blur-md"
             onClick={() => setIsSyncModalOpen(false)}
           />
-          <div className="bg-white rounded-[2.5rem] w-full max-w-md p-10 relative shadow-2xl">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-md p-10 relative border border-gray-200">
             <button
               onClick={() => setIsSyncModalOpen(false)}
               className="absolute top-8 right-8 p-2 hover:bg-gray-100 rounded-full"
@@ -395,14 +400,14 @@ export default function EHRIntegrationPage() {
               <Users className="text-blue-600 w-8 h-8" />
             </div>
 
-            <h3 className="text-2xl font-black mb-1">Sync Patients</h3>
+            <h3 className="text-2xl font-semibold mb-1">Sync Patients</h3>
             <p className="text-gray-500 text-sm mb-8">
               Configure your synchronization parameters.
             </p>
 
             <form onSubmit={handleSyncSubmit} className="space-y-6">
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2 items-center justify-between">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2 items-center justify-between">
                   Number of Patients
                   <span className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded text-[10px] ml-2">
                     {syncConfig.patient_count}
@@ -428,7 +433,7 @@ export default function EHRIntegrationPage() {
                   <div className="bg-white p-2 rounded-lg border border-gray-100">
                     <Settings2 className="w-4 h-4 text-gray-400" />
                   </div>
-                  <span className="text-sm font-bold text-gray-700">
+                  <span className="text-sm font-medium text-gray-700">
                     Demo Mode
                   </span>
                 </div>
@@ -451,14 +456,14 @@ export default function EHRIntegrationPage() {
                 </span>
                 <span>
                   Demo mode generates mock clinical data. Turn off to query your
-                  real <code className="font-bold">{connectedSystem}</code>{" "}
+                  real <code className="font-medium">{connectedSystem}</code>{" "}
                   database.
                 </span>
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-black text-white py-4 rounded-2xl font-bold hover:bg-gray-800 transition-all"
+                className="w-full bg-black text-white py-4 rounded-2xl font-medium hover:bg-gray-800 transition-all"
               >
                 Start Syncing
               </button>
@@ -473,14 +478,16 @@ export default function EHRIntegrationPage() {
             className="absolute inset-0 bg-black/30 backdrop-blur-md"
             onClick={() => setIsConnectModalOpen(false)}
           />
-          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl p-10 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl p-10 relative border border-gray-200 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsConnectModalOpen(false)}
               className="absolute top-8 right-8 p-2 hover:bg-gray-100 rounded-full"
             >
               <X size={20} />
             </button>
-            <h3 className="text-2xl font-black mb-1">Database Credentials</h3>
+            <h3 className="text-2xl font-semibold mb-1">
+              Database Credentials
+            </h3>
             <p className="text-gray-500 text-sm mb-8">
               Pull these from your{" "}
               <code className="bg-gray-100 px-1 rounded">/secret</code> folder.
@@ -491,29 +498,30 @@ export default function EHRIntegrationPage() {
               className="grid grid-cols-1 md:grid-cols-2 gap-6"
             >
               <div className="md:col-span-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   EHR Provider
                 </label>
-                <select
-                  name="ehr_type"
-                  value={formData.ehr_type}
-                  onChange={handleInputChange}
-                  className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 outline-none"
-                >
-                  {systems.length > 0 ? (
-                    systems.map((sys) => (
-                      <option key={sys.id} value={sys.id.toUpperCase()}>
-                        {sys.name} - {sys.full_name}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="LAMIS">LAMIS (Standard)</option>
-                  )}
-                </select>
+                <Select
+                  options={
+                    systems.length > 0
+                      ? systems.map((sys) => ({
+                          label: `${sys.name} - ${sys.full_name}`,
+                          value: sys.id.toUpperCase(),
+                        }))
+                      : [{ label: "LAMIS (Standard)", value: "LAMIS" }]
+                  }
+                  value={formData.ehr_type || "LAMIS"}
+                  onChange={(val) =>
+                    handleInputChange({
+                      target: { name: "ehr_type", value: val },
+                    } as React.ChangeEvent<HTMLSelectElement>)
+                  }
+                  className="w-full bg-gray-50 border border-gray-100 text-gray-700 font-medium rounded-2xl px-4 py-3 focus:ring-2 focus:ring-gray-200 outline-none flex justify-between items-center cursor-pointer"
+                />
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   Host Address
                 </label>
                 <div className="relative">
@@ -530,7 +538,7 @@ export default function EHRIntegrationPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   Port
                 </label>
                 <input
@@ -544,7 +552,7 @@ export default function EHRIntegrationPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   Database Name
                 </label>
                 <div className="relative">
@@ -561,7 +569,7 @@ export default function EHRIntegrationPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   Username
                 </label>
                 <input
@@ -574,7 +582,7 @@ export default function EHRIntegrationPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                <label className="text-xs font-medium uppercase tracking-widest text-gray-400 block mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -598,7 +606,7 @@ export default function EHRIntegrationPage() {
                   onChange={handleInputChange}
                   className="w-5 h-5 rounded accent-blue-600"
                 />
-                <label className="text-sm font-bold text-blue-900">
+                <label className="text-sm font-medium text-blue-900">
                   Enforce SSL Encryption
                 </label>
               </div>
@@ -606,7 +614,7 @@ export default function EHRIntegrationPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="md:col-span-2 bg-black text-white py-4 rounded-2xl font-bold hover:bg-gray-800 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="md:col-span-2 bg-black text-white py-4 rounded-2xl font-medium hover:bg-gray-800 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <RefreshCw className="w-5 h-5 animate-spin" />

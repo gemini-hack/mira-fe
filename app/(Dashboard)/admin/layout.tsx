@@ -11,6 +11,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
 
   return (
     <ProtectedRoute>
@@ -19,9 +20,13 @@ export default function AdminLayout({
         <SideBar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          isMinimized={isMinimized}
+          onToggleMinimize={() => setIsMinimized(!isMinimized)}
         />
 
-        <div className="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">
+        <div
+          className={`flex-1 flex flex-col min-w-0 ${isMinimized ? "lg:ml-20" : "lg:ml-[260px]"} transition-all duration-300`}
+        >
           <Header
             onMenuClick={() => setIsSidebarOpen(true)}
             title="Admin Dashboard"

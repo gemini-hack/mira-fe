@@ -1,8 +1,7 @@
-// @/components/patients/batch-upload-modal.tsx
 "use client";
 
 import React, { useState } from "react";
-import { X, FileUp } from "lucide-react";
+import { XIcon, CloudArrowUpIcon as FileUpIcon } from "@phosphor-icons/react";
 import { patientsApi } from "@/app/lib/api/patients";
 import Button from "@/components/ui/button";
 import { toast } from "sonner";
@@ -27,16 +26,16 @@ export default function BatchUploadModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white p-8 rounded-3xl max-w-md w-full shadow-2xl animate-in zoom-in-95">
+      <div className="bg-white p-8 rounded-3xl max-w-md w-full animate-in zoom-in-95 border border-gray-200">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-medium text-gray-900">
             Batch Upload Patients
           </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600"
           >
-            <X size={20} />
+            <XIcon size={20} weight="bold" />
           </button>
         </div>
 
@@ -47,8 +46,9 @@ export default function BatchUploadModal({ onClose }: { onClose: () => void }) {
               : "border-gray-200 hover:border-[#1A237E]/30"
           }`}
         >
-          <FileUp
+          <FileUpIcon
             size={40}
+            weight="duotone"
             className={file ? "text-green-500" : "text-gray-300"}
           />
           <p className="mt-4 text-sm font-medium text-gray-600 text-center">
@@ -63,7 +63,7 @@ export default function BatchUploadModal({ onClose }: { onClose: () => void }) {
           />
           <label
             htmlFor="csv-upload"
-            className="mt-4 text-xs text-blue-600 font-bold uppercase tracking-widest cursor-pointer hover:underline"
+            className="mt-4 text-xs text-blue-600 font-medium uppercase tracking-widest cursor-pointer hover:underline"
           >
             Browse Files
           </label>

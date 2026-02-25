@@ -3,7 +3,13 @@
 import React, { useState, FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
+import {
+  WarningCircleIcon,
+  ArrowLeftIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  LockIcon,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import AuthInput from "@/components/auth/auth-input";
 import Button from "@/components/ui/button";
@@ -79,7 +85,7 @@ function ResetPasswordFormContent() {
     return (
       <div className="w-full text-center md:text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto md:mx-0 mb-6 border border-red-100 italic">
-          <AlertCircle size={32} />
+          <WarningCircleIcon size={32} weight="duotone" />
         </div>
         <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
           Invalid Link
@@ -106,7 +112,7 @@ function ResetPasswordFormContent() {
           href="/login"
           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-neutral-900 transition-colors mb-8"
         >
-          <ArrowLeft size={16} /> Cancel
+          <ArrowLeftIcon size={16} /> Cancel
         </Link>
 
         <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
@@ -128,7 +134,7 @@ function ResetPasswordFormContent() {
               setFormData({ ...formData, password: e.target.value });
               if (errors.password) setErrors({ ...errors, password: "" });
             }}
-            icon={<Lock size={18} />}
+            icon={<LockIcon size={18} weight="duotone" />}
             error={errors.password}
           />
           <button
@@ -136,7 +142,11 @@ function ResetPasswordFormContent() {
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900 transition-colors"
           >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            {showPassword ? (
+              <EyeSlashIcon size={18} weight="duotone" />
+            ) : (
+              <EyeIcon size={18} weight="duotone" />
+            )}
           </button>
         </div>
 
@@ -150,13 +160,13 @@ function ResetPasswordFormContent() {
             if (errors.confirmPassword)
               setErrors({ ...errors, confirmPassword: "" });
           }}
-          icon={<Lock size={18} />}
+          icon={<LockIcon size={18} weight="duotone" />}
           error={errors.confirmPassword}
         />
 
         {(errors.general || resetPasswordMutation.isError) && (
           <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-[10px] font-bold uppercase tracking-tight border border-red-100 italic">
-            <AlertCircle size={16} />
+            <WarningCircleIcon size={16} weight="duotone" />
             <p>{errors.general || resetPasswordMutation.error?.message}</p>
           </div>
         )}

@@ -11,10 +11,13 @@ export interface Appointment {
   worker_name: string;
   appointment_date: string; // Used by existing DTOs
   scheduled_time?: string; // Matching the 'resolved' schema
-  status: "scheduled" | "completed" | "no-show" | "cancelled";
+  appointment_type?: string;
+  status: "scheduled" | "rescheduled" | "completed" | "cancelled" | "no_show";
   notes?: string;
   reason?: string;
   visit_mode?: "in_person" | "telehealth";
+  created_at?: string;
+  provider_id?: string;
 }
 
 export interface PaginatedResponse<T> {
@@ -50,11 +53,27 @@ export const appointmentsApi = {
   /** GET /api/v1/appointments */
   list: async (params?: {
     worker_id?: string;
+    patient_id?: string;
     status?: string;
+    from_date?: string;
+    to_date?: string;
+    priority_min?: number;
+    skip?: number;
+    limit?: number;
   }): Promise<PaginatedResponse<Appointment>> => {
     const searchParams = new URLSearchParams();
     if (params?.worker_id) searchParams.append("worker_id", params.worker_id);
+    if (params?.patient_id)
+      searchParams.append("patient_id", params.patient_id);
     if (params?.status) searchParams.append("status", params.status);
+    if (params?.from_date) searchParams.append("from_date", params.from_date);
+    if (params?.to_date) searchParams.append("to_date", params.to_date);
+    if (params?.priority_min !== undefined)
+      searchParams.append("priority_min", params.priority_min.toString());
+    if (params?.skip !== undefined)
+      searchParams.append("skip", params.skip.toString());
+    if (params?.limit !== undefined)
+      searchParams.append("limit", params.limit.toString());
     const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
 
     const response = await apiClient.get<

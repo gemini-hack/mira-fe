@@ -44,27 +44,27 @@ export default function ActivitiesPage() {
         <div>
           <Link
             href="/workers"
-            className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors mb-2"
+            className="flex items-center gap-2 text-[12px] font-medium text-gray-400 hover:text-blue-600 transition-colors mb-2"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={14} />
             Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-bold text-[#111827]">
+          <h1 className="text-[28px] font-semibold text-black tracking-tight">
             Agent Activity Log
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-400 text-[13px] font-medium font-sans">
             Full history of actions taken by AI agents across your organization.
           </p>
         </div>
 
-        <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
+        <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
           <Filter size={16} />
           Filter Logs
         </button>
       </div>
 
       {/* Content Area */}
-      <div className="bg-white border border-[#F3F4F6] rounded-[2.5rem] p-8 shadow-sm">
+      <div className="bg-white border border-gray-200 rounded-[2.5rem] p-8">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24">
             <RefreshCw className="w-10 h-10 animate-spin text-blue-600 mb-4" />
@@ -91,12 +91,12 @@ export default function ActivitiesPage() {
 
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-1">
-                    <h4 className="font-bold text-lg text-[#111827]">
+                    <h4 className="font-semibold text-lg text-[#111827]">
                       {patientMap[item.patient_id] ||
                         `Patient ID: ${item.patient_id.slice(0, 8)}`}
                     </h4>
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg ${
+                      className={`text-[10px] font-medium uppercase tracking-widest px-2.5 py-1 rounded-lg ${
                         item.status === "executed"
                           ? "bg-blue-50 text-blue-600"
                           : "bg-gray-100 text-gray-500"

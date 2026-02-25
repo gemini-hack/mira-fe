@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react";
 import AddPatientModal from "../patients/add-patients-modal";
 import ResolvedCasesModal from "./resolved-cases-modal";
 
@@ -17,46 +17,46 @@ export default function QuickActions() {
 
   return (
     <>
-      <div className="bg-white border border-[#F3F4F6] rounded-3xl p-8 shadow-sm">
-        <h3 className="text-xl font-bold text-[#111827] mb-6">Quick Actions</h3>
+      <div>
+        <h3 className="text-[16px] font-semibold text-black mb-6">
+          Quick Actions
+        </h3>
 
-        <div className="space-y-0 border border-[#F3F4F6] rounded-xl overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Add Patients Trigger */}
           <button
             onClick={() => setActiveModal("add")}
-            className="w-full text-left flex items-center justify-between p-5 hover:bg-gray-50 transition-colors group border-b border-[#F3F4F6]"
+            className="flex items-center justify-between p-5 bg-white rounded-lg border border-gray-200 hover:bg-gray-50/30 transition-all group text-left"
           >
             <div>
-              <h4 className="font-bold text-[#1A237E] text-sm group-hover:underline">
+              <h4 className="font-medium text-black text-[13px]">
                 Add Patients
               </h4>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">
                 Register a new patient in the system
               </p>
             </div>
-            <ChevronRight
-              size={18}
-              className="text-[#D1D5DB] group-hover:text-[#1A237E]"
-            />
+            <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-300 group-hover:bg-black group-hover:text-white transition-all">
+              <CaretRightIcon size={18} weight="duotone" />
+            </div>
           </button>
 
           {/* Resolved Cases Trigger */}
           <button
             onClick={() => setActiveModal("resolved")}
-            className="w-full text-left flex items-center justify-between p-5 hover:bg-gray-50 transition-colors group"
+            className="flex items-center justify-between p-5 bg-white rounded-lg border border-gray-200 hover:bg-gray-50/30 transition-all group text-left"
           >
             <div>
-              <h4 className="font-bold text-[#1A237E] text-sm group-hover:underline">
+              <h4 className="font-medium text-black text-[13px]">
                 View Resolved cases
               </h4>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">
                 Review completed patient interactions
               </p>
             </div>
-            <ChevronRight
-              size={18}
-              className="text-[#D1D5DB] group-hover:text-[#1A237E]"
-            />
+            <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-300 group-hover:bg-black group-hover:text-white transition-all">
+              <CaretRightIcon size={18} weight="duotone" />
+            </div>
           </button>
         </div>
       </div>

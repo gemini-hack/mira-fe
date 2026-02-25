@@ -3,13 +3,13 @@
 import { useState, FormEvent, ChangeEvent, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
+  EnvelopeSimpleIcon as MailIcon,
+  LockIcon,
+  EyeIcon,
+  EyeSlashIcon as EyeOffIcon,
+  WarningCircleIcon as AlertCircleIcon,
+  CheckCircleIcon as CheckCircle2Icon,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import AuthInput from "./auth-input";
 import Button from "../ui/button";
@@ -78,7 +78,7 @@ function SignInFormContent() {
   return (
     <div className="w-full h-full flex flex-col overflow-y-auto px-1">
       <div className="shrink-0 text-center md:text-left mb-10">
-        <h1 className="text-3xl font-bold text-neutral-900 mb-2 tracking-tight">
+        <h1 className="text-3xl font-medium text-neutral-900 mb-2 tracking-tight">
           Login to your account!
         </h1>
         <p className="text-neutral-500 text-sm">
@@ -88,7 +88,7 @@ function SignInFormContent() {
 
       {isResetSuccess && (
         <div className="shrink-0 mb-6 flex items-center gap-3 p-4 bg-green-50 rounded-2xl text-green-700 text-sm font-medium border border-green-100 italic">
-          <CheckCircle2 size={18} />
+          <CheckCircle2Icon size={18} weight="duotone" />
           <p>Password updated successfully! You can now log in.</p>
         </div>
       )}
@@ -99,7 +99,7 @@ function SignInFormContent() {
           placeholder="eg. name@company.com"
           value={formData.email}
           onChange={handleChange("email")}
-          icon={<Mail size={18} />}
+          icon={<MailIcon size={18} weight="duotone" />}
           error={errors.email}
         />
 
@@ -110,7 +110,7 @@ function SignInFormContent() {
             placeholder="••••••••••••"
             value={formData.password}
             onChange={handleChange("password")}
-            icon={<Lock size={18} />}
+            icon={<LockIcon size={18} weight="duotone" />}
             error={errors.password}
           />
           <button
@@ -118,7 +118,11 @@ function SignInFormContent() {
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-4 top-9 text-neutral-400 hover:text-neutral-900 transition-colors"
           >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            {showPassword ? (
+              <EyeOffIcon size={18} weight="duotone" />
+            ) : (
+              <EyeIcon size={18} weight="duotone" />
+            )}
           </button>
         </div>
 
@@ -132,15 +136,15 @@ function SignInFormContent() {
           </label>
           <Link
             href="/forgot-password"
-            className="font-bold text-neutral-900 hover:text-neutral-600 transition-colors"
+            className="font-medium text-neutral-900 hover:text-neutral-600 transition-colors"
           >
             Forgot Password?
           </Link>
         </div>
 
         {loginMutation.isError && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-xs font-bold uppercase tracking-tight border border-red-100">
-            <AlertCircle size={16} />
+          <div className="flex items-center gap-2 p-3 bg-red-50 rounded-2xl text-red-600 text-xs font-medium uppercase tracking-tight border border-red-100">
+            <AlertCircleIcon size={16} weight="duotone" />
             <p>{getCleanErrorMessage()}</p>
           </div>
         )}
@@ -148,7 +152,7 @@ function SignInFormContent() {
         <div className="pt-2">
           <Button
             type="submit"
-            className="w-full bg-neutral-900 text-white rounded-full py-4 text-sm font-bold hover:bg-neutral-800 shadow-xl shadow-neutral-900/10"
+            className="w-full rounded-lg py-4 text-sm font-medium"
             isLoading={loginMutation.isPending}
           >
             Login
@@ -160,7 +164,7 @@ function SignInFormContent() {
         Don&apos;t have an account?{" "}
         <Link
           href="/signup"
-          className="text-neutral-900 font-bold hover:underline"
+          className="text-neutral-900 font-medium hover:underline"
         >
           Sign Up
         </Link>

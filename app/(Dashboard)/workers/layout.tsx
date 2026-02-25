@@ -11,6 +11,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
 
   return (
     <ProtectedRoute>
@@ -21,13 +22,17 @@ export default function DashboardLayout({
         <Sidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          isMinimized={isMinimized}
+          onToggleMinimize={() => setIsMinimized(!isMinimized)}
         />
 
         {/* Main Content Area 
             lg:ml-64 ensures the content pushes right to make room for 
             the fixed sidebar on desktop.
         */}
-        <div className="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">
+        <div
+          className={`flex-1 flex flex-col min-w-0 ${isMinimized ? "lg:ml-20" : "lg:ml-[260px]"} transition-all duration-300`}
+        >
           <Header
             onMenuClick={() => setIsSidebarOpen(true)}
             title="Care Dashboard"

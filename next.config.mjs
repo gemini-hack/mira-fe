@@ -17,6 +17,15 @@ const nextConfig = {
     }
   },
 
+  images: {
+    dangerouslyAllowSVG: true,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "ui-avatars.com",
+      },
+    ],
+  },
   // Add other config as needed
 };
 
