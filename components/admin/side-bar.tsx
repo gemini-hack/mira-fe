@@ -238,7 +238,7 @@ export default function SideBar({
           <div
             className={`
             bg-white/50 rounded-2xl border border-gray-200 flex items-center transition-all duration-300 group
-            ${isMinimized ? "p-2 justify-center" : "p-3 gap-3"}
+            ${isMinimized ? "p-2 justify-center flex-col gap-2" : "p-3 gap-3 flex-row"}
           `}
           >
             <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center border-2 border-indigo-100 shrink-0 text-indigo-700 font-bold text-[14px]">
