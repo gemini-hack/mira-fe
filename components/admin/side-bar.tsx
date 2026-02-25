@@ -155,17 +155,18 @@ export default function SideBar({
                       className={`
                         group flex items-center rounded-2xl transition-all duration-200
                         ${isMinimized ? "justify-center p-3" : "justify-between px-4 py-2.5"}
-                        ${
-                          active
-                            ? "bg-white text-black border border-gray-200"
-                            : "text-gray-500 hover:bg-white/50 hover:text-black border border-transparent"
+                        ${active
+                          ? isMinimized
+                            ? "text-black"
+                            : "bg-white text-black border border-gray-200"
+                          : "text-gray-500 hover:bg-white/50 hover:text-black border border-transparent"
                         }
                       `}
                     >
                       <div className="flex items-center gap-3">
                         <item.icon
                           size={18}
-                          weight="duotone"
+                          weight={isMinimized && active ? "bold" : "duotone"}
                           className={
                             active
                               ? "text-black"
