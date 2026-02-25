@@ -231,7 +231,7 @@ export default function ManageTeamPage() {
       {showAddMemberModal && (
         <AddMemberModal
           teamId={id}
-          teamName={team?.name ?? "Team"}
+          _teamName={team?.name ?? "Team"}
           onClose={() => {
             setShowAddMemberModal(false);
             queryClient.invalidateQueries({ queryKey: ["team", id] });
