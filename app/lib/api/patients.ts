@@ -97,6 +97,7 @@ export interface Patient {
   updated_at: string;
   hiv_profile?: HivProfile;
   hypertension_profile?: HypertensionProfile;
+  diabetes_profile?: DiabetesProfile;
   condition_profile?: {
     risk_factors?: Record<string, unknown>;
     current_symptoms?: Record<string, unknown>;
